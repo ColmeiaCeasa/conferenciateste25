@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta e Relatórios - Colméia</title>
+  <meta name="theme-color" content="#075E54">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      background: #075E54;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .btn-voltar {
+      background: rgba(255,255,255,0.18);
+      color: white;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 14px auto;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .filtros-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      color: #555;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    input[type="text"], input[type="date"], input[type="number"], select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #075E54;
+    }
+
+    .acoes-filtro {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .contador-selecao {
+      font-size: 12px;
+      font-weight: bold;
+      color: #075E54;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-left: auto;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .btn-buscar { background: #25D366; color: white; }
+    .btn-hoje { background: #e8f5e9; color: #075E54; border: 1px solid #25D366; }
+    .btn-relatorio { background: #075E54; color: white; }
+    .btn-pdf { background: #1976D2; color: white; }
+    .btn-editar { background: #f59e0b; color: white; padding: 5px 8px; font-size: 12px; }
+    .btn-excluir { background: #d32f2f; color: white; padding: 5px 8px; font-size: 12px; }
+    .btn-excluir-lote { background: #b91c1c; color: white; }
+
+    .resumo-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .resumo-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .resumo-box span { display: block; font-size: 11px; color: #666; font-weight: bold; }
+    .resumo-box strong { font-size: 17px; color: #075E54; }
+
+    .tabela-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+    th {
+      background: #f4f6f8;
+      color: #333;
+      font-size: 12px;
+    }
+    tr.linha-desmarcada {
+      opacity: 0.55;
+      background: #fafafa;
+    }
+
+    .badge {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+      display: inline-block;
+    }
+    .tipo-estoque { background: #e0f2fe; color: #0369a1; }
+    .tipo-entrada { background: #dcfce7; color: #15803d; }
+    .tipo-saída, .tipo-saida { background: #fee2e2; color: #b91c1c; }
+    .tipo-reposição, .tipo-reposicao { background: #ede9fe; color: #6d28d9; }
+    .tipo-quebra { background: #ffedd5; color: #c2410c; }
+
+    .relatorio-box {
+      display: none;
+      background: #f9fffb;
+      border: 1px solid #25D366;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .relatorio-acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .relatorio-texto {
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 12px;
+      background: white;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      margin-top: 8px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 200;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-content {
+      background: white;
+      max-width: 440px;
+      margin: 4% auto;
+      padding: 16px;
+      border-radius: 10px;
+    }
+    .campo-modal { margin-bottom: 10px; }
+
+    @media print {
+      .topbar, .filtros-grid, .acoes-filtro, .no-print, .col-acoes, .col-check {
+        display: none !important;
+      }
+      body {
+        background: white;
+        padding: 0;
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0 8px;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 10px;
+      }
+      .relatorio-box {
+        display: block !important;
+        margin-top: 0;
+      }
+      .tabela-wrap {
+        overflow-x: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>📋 Consulta de Lançamentos</h1>
+  <a href="index.html" class="btn-voltar">⬅️ Nova Conferência</a>
+</div>
+
+<div class="container">
+  <div class="card card-filtros">
+    <div class="filtros-grid">
+      <div>
+        <label for="dataInicio">Data Inicial</label>
+        <input type="date" id="dataInicio">
+      </div>
+      <div>
+        <label for="dataFim">Data Final</label>
+        <input type="date" id="dataFim">
+      </div>
+      <div>
+        <label for="filtroTipo">Tipo</label>
+        <select id="filtroTipo">
+          <option value="todos">Todos os tipos</option>
+          <option value="Estoque">Estoque</option>
+          <option value="Entrada">Entrada</option>
+          <option value="Saída">Saída</option>
+          <option value="Reposição">Reposição</option>
+          <option value="Quebra">Quebra</option>
+        </select>
+      </div>
+      <div>
+        <label for="filtroConferente">Conferente</label>
+        <input type="text" id="filtroConferente" placeholder="Ex: MARCELO">
+      </div>
+      <div>
+        <label for="filtroBusca">Produto / Fornecedor / NF / Destino</label>
+        <input type="text" id="filtroBusca" placeholder="Buscar..." oninput="renderizarTabela()">
+      </div>
+    </div>
+
+    <div class="acoes-filtro">
+      <button class="btn-buscar" onclick="buscarLancamentos()">🔍 Consultar</button>
+      <button class="btn-hoje" onclick="filtrarHoje()">📅 Lançamentos do Dia</button>
+      <button class="btn-relatorio" onclick="gerarRelatorio()">📄 Gerar Relatório</button>
+      <button class="btn-excluir-lote" onclick="excluirSelecionados()">🗑️ Excluir Selecionados</button>
+      <button id="btnMostrarTodos" class="btn-hoje" style="display:none;" onclick="mostrarTodosFiltrados()">↩️ Mostrar Todos Filtrados</button>
+      <span id="contadorSelecao" class="contador-selecao">Selecionados: 0</span>
+    </div>
+
+    <div id="areaRelatorio" class="relatorio-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong>📄 Relatório Consolidado (Apenas Itens Selecionados)</strong>
+        <div class="relatorio-acoes no-print">
+          <button class="btn-hoje" onclick="copiarRelatorio()">📋 Copiar Relatório</button>
+          <button class="btn-pdf" onclick="gerarPdfVisualizacao()">📥 Gerar PDF</button>
+        </div>
+      </div>
+      <div id="textoRelatorio" class="relatorio-texto"></div>
+    </div>
+  </div>
+
+  <div class="card card-tabela">
+    <div class="resumo-cards">
+      <div class="resumo-box"><span>Registros</span><strong id="totRegistros">0</strong></div>
+      <div class="resumo-box"><span>Estoque</span><strong id="totEstoque">0</strong></div>
+      <div class="resumo-box"><span>Entrada</span><strong id="totEntrada">0</strong></div>
+      <div class="resumo-box"><span>Saída</span><strong id="totSaida">0</strong></div>
+      <div class="resumo-box"><span>Reposição</span><strong id="totReposicao">0</strong></div>
+      <div class="resumo-box"><span>Quebra</span><strong id="totQuebra">0</strong></div>
+    </div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-check" title="Selecionar/desmarcar todos">
+              <input type="checkbox" id="checkTodos" checked onchange="alternarTodos(this.checked)">
+            </th>
+            <th>Data/Hora</th>
+            <th>Conferente</th>
+            <th>Cód.</th>
+            <th>Produto</th>
+            <th>Tipo</th>
+            <th>Qtd.</th>
+            <th>Fornecedor</th>
+            <th>Nº NF</th>
+            <th>Destino</th>
+            <th>Obs.</th>
+            <th class="col-acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="corpoTabela">
+          <tr><td colspan="12" style="text-align:center;">⏳ Carregando lançamentos do dia...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="modalEditar" class="modal">
+  <div class="modal-content">
+    <h3 style="margin-top:0;">✏️ Editar Lançamento</h3>
+    <input type="hidden" id="editId">
+    <div class="campo-modal">
+      <label>Produto</label>
+      <input type="text" id="editProduto" disabled>
+    </div>
+    <div class="campo-modal">
+      <label>Conferente</label>
+      <input type="text" id="editConferente">
+    </div>
+    <div class="campo-modal">
+      <label>Tipo</label>
+      <select id="editTipo">
+        <option value="Estoque">Estoque</option>
+        <option value="Entrada">Entrada</option>
+        <option value="Saída">Saída</option>
+        <option value="Reposição">Reposição</option>
+        <option value="Quebra">Quebra</option>
+      </select>
+    </div>
+    <div class="campo-modal">
+      <label>Quantidade</label>
+      <input type="number" step="any" min="0" id="editQuantidade">
+    </div>
+    <div class="campo-modal">
+      <label>Fornecedor</label>
+      <input type="text" id="editFornecedor" placeholder="Opcional">
+    </div>
+    <div class="campo-modal">
+      <label>Nº Nota Fiscal</label>
+      <input type="text" id="editNotaFiscal" placeholder="Opcional">
+    </div>
+    <div class="campo-modal">
+      <label>Destino / Para onde sai</label>
+      <input type="text" id="editDestino" placeholder="Opcional">
+    </div>
+    <div class="campo-modal">
+      <label>Observação</label>
+      <input type="text" id="editObservacao">
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button onclick="fecharModalEditar()" style="background:#777; color:white;">Cancelar</button>
+      <button id="btnSalvarEdicao" onclick="salvarEdicao()" style="background:#25D366; color:white;">Salvar Alteração</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfVFZ14_CR_yPnytiSSBJYhdJLAU7wv7Kds65xlcP8v0bJqU3Yvlp-K1O0b4s-K-0E/exec";
+  let lancamentosCarregados = [];
+  let idsSelecionados = new Set();
+  let exibirApenasSelecionados = false;
+
+  function hojeISO() {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, '0');
+    const dia = String(agora.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  function definirDatasHoje() {
+    const hoje = hojeISO();
+    document.getElementById('dataInicio').value = hoje;
+    document.getElementById('dataFim').value = hoje;
+  }
+
+  function filtrarHoje() {
+    exibirApenasSelecionados = false;
+    document.getElementById('btnMostrarTodos').style.display = 'none';
+    definirDatasHoje();
+    document.getElementById('filtroTipo').value = 'todos';
+    document.getElementById('filtroConferente').value = '';
+    document.getElementById('filtroBusca').value = '';
+    buscarLancamentos();
+  }
+
+  async function buscarLancamentos() {
+    const tbody = document.getElementById('corpoTabela');
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">⏳ Consultando planilha...</td></tr>';
+    exibirApenasSelecionados = false;
+    document.getElementById('btnMostrarTodos').style.display = 'none';
+    document.getElementById('areaRelatorio').style.display = 'none';
+
+    const params = new URLSearchParams({
+      get: "lancamentos",
+      dataInicio: document.getElementById('dataInicio').value,
+      dataFim: document.getElementById('dataFim').value,
+      tipo: document.getElementById('filtroTipo').value,
+      conferente: document.getElementById('filtroConferente').value.trim()
+    });
+
+    try {
+      const resp = await fetch(`${SCRIPT_URL}?${params.toString()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      const texto = await resp.text();
+      const data = JSON.parse(texto);
+
+      if (data.status === "erro") {
+        throw new Error(data.mensagem);
+      }
+
+      lancamentosCarregados = data.lancamentos || [];
+      idsSelecionados = new Set(lancamentosCarregados.map(item => item.id));
+      renderizarTabela();
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:#d32f2f;">⚠️ Erro ao carregar lançamentos: ${err.message}</td></tr>`;
+    }
+  }
+
+  function obterFiltradosLocalmente() {
+    const busca = document.getElementById('filtroBusca').value.trim().toLowerCase();
+    let base = lancamentosCarregados;
+
+    if (busca) {
+      base = base.filter(item =>
+        (item.codigo && item.codigo.toLowerCase().includes(busca)) ||
+        (item.produto && item.produto.toLowerCase().includes(busca)) ||
+        (item.conferente && item.conferente.toLowerCase().includes(busca)) ||
+        (item.fornecedor && item.fornecedor.toLowerCase().includes(busca)) ||
+        (item.notaFiscal && item.notaFiscal.toLowerCase().includes(busca)) ||
+        (item.destino && item.destino.toLowerCase().includes(busca)) ||
+        (item.observacao && item.observacao.toLowerCase().includes(busca))
+      );
+    }
+
+    if (exibirApenasSelecionados) {
+      return base.filter(item => idsSelecionados.has(item.id));
+    }
+
+    return base;
+  }
+
+  function obterSelecionadosFiltrados() {
+    return obterFiltradosLocalmente().filter(item => idsSelecionados.has(item.id));
+  }
+
+  function mostrarTodosFiltrados() {
+    exibirApenasSelecionados = false;
+    document.getElementById('btnMostrarTodos').style.display = 'none';
+    renderizarTabela();
+  }
+
+  function alternarSelecaoItem(id, marcado) {
+    if (marcado) {
+      idsSelecionados.add(id);
+    } else {
+      idsSelecionados.delete(id);
+    }
+    const tr = document.getElementById(`tr-${id}`);
+    if (tr) {
+      tr.classList.toggle('linha-desmarcada', !marcado);
+    }
+    atualizarEstadoCheckTodos();
+  }
+
+  function alternarTodos(marcado) {
+    const lista = obterFiltradosLocalmente();
+    lista.forEach(item => {
+      if (marcado) idsSelecionados.add(item.id);
+      else idsSelecionados.delete(item.id);
+    });
+    renderizarTabela();
+  }
+
+  function atualizarEstadoCheckTodos() {
+    const lista = obterFiltradosLocalmente();
+    const checkTodos = document.getElementById('checkTodos');
+    const qtdSel = lista.filter(item => idsSelecionados.has(item.id)).length;
+
+    document.getElementById('contadorSelecao').innerText = `Selecionados: ${qtdSel} de ${lista.length}`;
+
+    if (checkTodos) {
+      checkTodos.checked = lista.length > 0 && qtdSel === lista.length;
+      checkTodos.indeterminate = qtdSel > 0 && qtdSel < lista.length;
+    }
+  }
+
+  function atualizarResumo(lista) {
+    let estoque = 0, entrada = 0, saida = 0, reposicao = 0, quebra = 0;
+
+    lista.forEach(item => {
+      const qtd = Number(item.quantidade) || 0;
+      const t = (item.tipo || "").toLowerCase();
+      if (t === "estoque") estoque += qtd;
+      else if (t === "entrada") entrada += qtd;
+      else if (t === "saída" || t === "saida") saida += qtd;
+      else if (t === "reposição" || t === "reposicao") reposicao += qtd;
+      else if (t === "quebra") quebra += qtd;
+    });
+
+    document.getElementById('totRegistros').innerText = lista.length;
+    document.getElementById('totEstoque').innerText = estoque;
+    document.getElementById('totEntrada').innerText = entrada;
+    document.getElementById('totSaida').innerText = saida;
+    document.getElementById('totReposicao').innerText = reposicao;
+    document.getElementById('totQuebra').innerText = quebra;
+  }
+
+  function renderizarTabela() {
+    const lista = obterFiltradosLocalmente();
+    atualizarResumo(lista);
+    atualizarEstadoCheckTodos();
+
+    const tbody = document.getElementById('corpoTabela');
+    if (lista.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">Nenhum lançamento encontrado para o filtro selecionado.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = lista.map(item => {
+      const classeTipo = `tipo-${(item.tipo || '').toLowerCase()}`;
+      const checked = idsSelecionados.has(item.id);
+      return `
+        <tr id="tr-${item.id}" class="${checked ? '' : 'linha-desmarcada'}">
+          <td class="col-check">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="alternarSelecaoItem('${item.id}', this.checked)">
+          </td>
+          <td>${item.dataHora}</td>
+          <td>${item.conferente}</td>
+          <td><b>${item.codigo}</b></td>
+          <td>${item.produto}</td>
+          <td><span class="badge ${classeTipo}">${item.tipo}</span></td>
+          <td><b>${item.quantidade}</b></td>
+          <td>${item.fornecedor || "-"}</td>
+          <td>${item.notaFiscal || "-"}</td>
+          <td>${item.destino || "-"}</td>
+          <td>${item.observacao || "-"}</td>
+          <td class="col-acoes" style="white-space:nowrap;">
+            <button class="btn-editar" onclick="abrirModalEditar('${item.id}')">✏️</button>
+            <button class="btn-excluir" onclick="excluirLancamento('${item.id}', '${item.produto.replace(/'/g, "\\'")}')">🗑️</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function abrirModalEditar(id) {
+    const item = lancamentosCarregados.find(x => x.id === id);
+    if (!item) return;
+
+    document.getElementById('editId').value = item.id;
+    document.getElementById('editProduto').value = `${item.codigo} - ${item.produto}`;
+    document.getElementById('editConferente').value = item.conferente;
+    document.getElementById('editTipo').value = item.tipo;
+    document.getElementById('editQuantidade').value = item.quantidade;
+    document.getElementById('editFornecedor').value = item.fornecedor || "";
+    document.getElementById('editNotaFiscal').value = item.notaFiscal || "";
+    document.getElementById('editDestino').value = item.destino || "";
+    document.getElementById('editObservacao').value = item.observacao || "";
+    document.getElementById('modalEditar').style.display = 'block';
+  }
+
+  function fecharModalEditar() {
+    document.getElementById('modalEditar').style.display = 'none';
+  }
+
+  async function salvarEdicao() {
+    const btn = document.getElementById('btnSalvarEdicao');
+    btn.disabled = true;
+    btn.innerText = "Salvando...";
+
+    try {
+      const payload = {
+        acao: "editar",
+        id: document.getElementById('editId').value,
+        conferente: document.getElementById('editConferente').value.trim(),
+        tipo: document.getElementById('editTipo').value,
+        quantidade: Number(document.getElementById('editQuantidade').value) || 0,
+        fornecedor: document.getElementById('editFornecedor').value.trim(),
+        notaFiscal: document.getElementById('editNotaFiscal').value.trim(),
+        destino: document.getElementById('editDestino').value.trim(),
+        observacao: document.getElementById('editObservacao').value.trim()
+      };
+
+      const resp = await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        body: JSON.stringify(payload)
+      });
+      const data = JSON.parse(await resp.text());
+      if (data.status === "erro") throw new Error(data.mensagem);
+
+      fecharModalEditar();
+      await buscarLancamentos();
+      alert("✅ Lançamento atualizado!");
+    } catch (err) {
+      alert("❌ Erro ao editar: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Salvar Alteração";
+    }
+  }
+
+  async function excluirLancamento(id, nomeProduto) {
+    if (!confirm(`Deseja realmente excluir o lançamento de "${nomeProduto}"?`)) return;
+
+    try {
+      const resp = await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        body: JSON.stringify({ acao: "excluir", id: id })
+      });
+      const data = JSON.parse(await resp.text());
+      if (data.status === "erro") throw new Error(data.mensagem);
+
+      idsSelecionados.delete(id);
+      await buscarLancamentos();
+      alert("🗑️ Lançamento excluído!");
+    } catch (err) {
+      alert("❌ Erro ao excluir: " + err.message);
+    }
+  }
+
+  async function excluirSelecionados() {
+    const selecionados = obterSelecionadosFiltrados();
+    if (selecionados.length === 0) {
+      alert("⚠️ Selecione ao menos um lançamento na caixa de seleção para excluir.");
+      return;
+    }
+
+    if (!confirm(`⚠️ Deseja realmente excluir ${selecionados.length} lançamento(s) selecionado(s)? Essa ação não pode ser desfeita.`)) {
+      return;
+    }
+
+    try {
+      const ids = selecionados.map(item => item.id);
+      const resp = await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        body: JSON.stringify({ acao: "excluirLote", ids: ids })
+      });
+      const data = JSON.parse(await resp.text());
+      if (data.status === "erro") throw new Error(data.mensagem);
+
+      ids.forEach(id => idsSelecionados.delete(id));
+      await buscarLancamentos();
+      alert(`✅ ${data.excluidos ?? ids.length} lançamento(s) excluído(s)!`);
+    } catch (err) {
+      alert("❌ Erro ao excluir selecionados: " + err.message);
+    }
+  }
+
+  function gerarRelatorio() {
+    const lista = obterSelecionadosFiltrados();
+    if (lista.length === 0) {
+      alert("⚠️ Selecione ao menos um item na caixa de seleção para gerar o relatório.");
+      return false;
+    }
+
+    exibirApenasSelecionados = true;
+    document.getElementById('btnMostrarTodos').style.display = 'inline-block';
+    renderizarTabela();
+
+    const dIni = document.getElementById('dataInicio').value || "-";
+    const dFim = document.getElementById('dataFim').value || "-";
+    const tipo = document.getElementById('filtroTipo').value;
+
+    const totaisTipo = { Estoque: 0, Entrada: 0, "Saída": 0, "Reposição": 0, Quebra: 0 };
+    const porProduto = {};
+
+    lista.forEach(item => {
+      const qtd = Number(item.quantidade) || 0;
+      const t = item.tipo || "Outros";
+      if (totaisTipo[t] !== undefined) totaisTipo[t] += qtd;
+
+      const chave = `${item.codigo} | ${item.produto}`;
+      if (!porProduto[chave]) {
+        porProduto[chave] = {
+          Estoque: 0, Entrada: 0, "Saída": 0, "Reposição": 0, Quebra: 0,
+          detalhes: []
+        };
+      }
+      if (porProduto[chave][t] !== undefined) {
+        porProduto[chave][t] += qtd;
+      }
+
+      const extras = [];
+      if (item.fornecedor) extras.push(`Forn: ${item.fornecedor}`);
+      if (item.notaFiscal) extras.push(`NF: ${item.notaFiscal}`);
+      if (item.destino) extras.push(`Destino: ${item.destino}`);
+      if (extras.length > 0) {
+        porProduto[chave].detalhes.push(`${t} (${qtd}) -> ${extras.join(" | ")}`);
+      }
+    });
+
+    let txt = `RELATÓRIO DE LANÇAMENTOS - COLMÉIA\n`;
+    txt += `Período: ${dIni} a ${dFim} | Tipo: ${tipo}\n`;
+    txt += `Itens selecionados: ${lista.length}\n`;
+    txt += `----------------------------------------\n`;
+    txt += `TOTAIS POR TIPO:\n`;
+    Object.keys(totaisTipo).forEach(k => {
+      txt += `- ${k}: ${totaisTipo[k]}\n`;
+    });
+    txt += `----------------------------------------\n`;
+    txt += `DETALHAMENTO POR PRODUTO:\n\n`;
+
+    Object.keys(porProduto).sort().forEach(chave => {
+      const p = porProduto[chave];
+      const partes = [];
+      if (p.Estoque > 0) partes.push(`Estoque: ${p.Estoque}`);
+      if (p.Entrada > 0) partes.push(`Entrada: ${p.Entrada}`);
+      if (p["Saída"] > 0) partes.push(`Saída: ${p["Saída"]}`);
+      if (p["Reposição"] > 0) partes.push(`Reposição: ${p["Reposição"]}`);
+      if (p.Quebra > 0) partes.push(`Quebra: ${p.Quebra}`);
+      txt += `${chave}\n  ${partes.join(" | ")}\n`;
+      if (p.detalhes.length > 0) {
+        p.detalhes.forEach(d => {
+          txt += `    • ${d}\n`;
+        });
+      }
+    });
+
+    document.getElementById('textoRelatorio').innerText = txt;
+    document.getElementById('areaRelatorio').style.display = 'block';
+    return true;
+  }
+
+  function gerarPdfVisualizacao() {
+    const area = document.getElementById('areaRelatorio');
+    if (area.style.display === 'none' || !document.getElementById('textoRelatorio').innerText.trim()) {
+      const ok = gerarRelatorio();
+      if (!ok) return;
+    }
+    window.print();
+  }
+
+  function copiarRelatorio() {
+    const txt = document.getElementById('textoRelatorio').innerText;
+    navigator.clipboard.writeText(txt).then(() => {
+      alert("📋 Relatório copiado para a área de transferência!");
+    });
+  }
+
+  definirDatasHoje();
+  buscarLancamentos();
+</script>
+
+</body>
+</html>
