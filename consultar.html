@@ -272,7 +272,7 @@
       </div>
       <div>
         <label for="filtroTipo">Tipo</label>
-        <select id="filtroTipo" onchange="aoAlterarTipo()">
+        <select id="filtroTipo" onchange="aoAlterarFiltroLocal()">
           <option value="todos">Todos os tipos</option>
           <option value="Estoque">Estoque</option>
           <option value="Entrada">Entrada</option>
@@ -283,7 +283,9 @@
       </div>
       <div>
         <label for="filtroConferente">Conferente</label>
-        <input type="text" id="filtroConferente" placeholder="Ex: MARCELO">
+        <select id="filtroConferente" onchange="aoAlterarFiltroLocal()">
+          <option value="">Todos os conferentes</option>
+        </select>
       </div>
       <div>
         <label for="filtroBusca">Produto / Fornecedor / NF / Destino</label>
@@ -431,6 +433,39 @@
     document.getElementById('dataFim').value = hoje;
   }
 
+  function preencherSelectConferentes(listaConferentes) {
+    const select = document.getElementById('filtroConferente');
+    if (!select) return;
+    const valorAtual = select.value;
+    const unicos = Array.from(new Set((listaConferentes || []).map(n => (n || "").toString().trim()).filter(Boolean)));
+    unicos.sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+
+    select.innerHTML = '<option value="">Todos os conferentes</option>';
+    unicos.forEach(nome => {
+      const opt = document.createElement('option');
+      opt.value = nome;
+      opt.text = nome;
+      select.appendChild(opt);
+    });
+
+    if (valorAtual && unicos.includes(valorAtual)) {
+      select.value = valorAtual;
+    }
+  }
+
+  async function carregarConferentesCadastrados() {
+    try {
+      const resp = await fetch(`${SCRIPT_URL}?get=conferentes`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      const data = JSON.parse(await resp.text());
+      if (data.status !== "erro" && Array.isArray(data.conferentes)) {
+        preencherSelectConferentes(data.conferentes);
+      }
+    } catch (e) {}
+  }
+
   function filtrarHoje() {
     exibirApenasSelecionados = false;
     document.getElementById('btnMostrarTodos').style.display = 'none';
@@ -441,7 +476,7 @@
     buscarLancamentos();
   }
 
-  function aoAlterarTipo() {
+  function aoAlterarFiltroLocal() {
     exibirApenasSelecionados = false;
     document.getElementById('btnMostrarTodos').style.display = 'none';
     document.getElementById('areaRelatorio').style.display = 'none';
@@ -460,7 +495,7 @@
       dataInicio: document.getElementById('dataInicio').value,
       dataFim: document.getElementById('dataFim').value,
       tipo: "todos",
-      conferente: document.getElementById('filtroConferente').value.trim()
+      conferente: ""
     });
 
     try {
@@ -477,6 +512,13 @@
 
       lancamentosCarregados = (data.lancamentos || []).slice().sort(ordenarPorProduto);
       idsSelecionados = new Set(lancamentosCarregados.map(item => item.id));
+
+      const selectConf = document.getElementById('filtroConferente');
+      if (selectConf && selectConf.options.length <= 1) {
+        const confsDosLanc = lancamentosCarregados.map(x => x.conferente).filter(Boolean);
+        if (confsDosLanc.length > 0) preencherSelectConferentes(confsDosLanc);
+      }
+
       renderizarTabela();
     } catch (err) {
       tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:#d32f2f;">⚠️ Erro ao carregar lançamentos: ${err.message}</td></tr>`;
@@ -485,11 +527,16 @@
 
   function obterFiltradosLocalmente() {
     const tipoSelecionado = normalizarTipoComparacao(document.getElementById('filtroTipo').value);
+    const conferenteSelecionado = (document.getElementById('filtroConferente').value || "").trim().toLowerCase();
     const busca = document.getElementById('filtroBusca').value.trim().toLowerCase();
     let base = lancamentosCarregados.slice().sort(ordenarPorProduto);
 
     if (tipoSelecionado && tipoSelecionado !== "todos") {
       base = base.filter(item => normalizarTipoComparacao(item.tipo) === tipoSelecionado);
+    }
+
+    if (conferenteSelecionado) {
+      base = base.filter(item => (item.conferente || "").trim().toLowerCase() === conferenteSelecionado);
     }
 
     if (busca) {
@@ -828,6 +875,7 @@
   }
 
   definirDatasHoje();
+  carregarConferentesCadastrados();
   buscarLancamentos();
 </script>
 
