@@ -341,7 +341,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfVFZ14_CR_yPnytiSSBJYhdJLAU7wv7Kds65xlcP8v0bJqU3Yvlp-K1O0b4s-K-0E/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzw36Cr3aLIyerDonbi7VeFEiA3Te9KxRiLIHhzzzNOgFdEvfczUpOb_9yEGdkby55F/exec";
   const STORAGE_KEY_EXTRAS = "colmeia_historico_extras_v1";
   const STORAGE_KEY_LOTE_ATIVO = "colmeia_lote_ativo_v1";
 
@@ -823,9 +823,14 @@
     btnPlanilha.innerText = "⏳ Salvando...";
 
     try {
+      const itensOrdenados = itensColetados.slice().sort((a, b) =>
+        (a.produto || "").localeCompare((b.produto || ""), "pt-BR", { sensitivity: "base" }) ||
+        (a.codigo || "").localeCompare((b.codigo || ""), "pt-BR", { numeric: true })
+      );
+
       const conferenteAtual = document.getElementById('selectConferente').value;
       const obsAtual = document.getElementById('obsGeral').value.trim();
-      const assinatura = gerarAssinaturaItens(itensColetados, conferenteAtual, obsAtual);
+      const assinatura = gerarAssinaturaItens(itensOrdenados, conferenteAtual, obsAtual);
       const loteId = obterOuCriarLoteId(assinatura);
 
       const payload = {
@@ -835,7 +840,7 @@
         dataISO: obterDataISO(),
         conferente: conferenteAtual,
         observacao: obsAtual,
-        itens: itensColetados
+        itens: itensOrdenados
       };
 
       const resp = await fetch(SCRIPT_URL, {
@@ -851,7 +856,7 @@
         throw new Error(resultado.mensagem);
       }
 
-      salvarHistoricoExtras(itensColetados);
+      salvarHistoricoExtras(itensOrdenados);
       limparLoteAtivo();
       return true;
     } catch (err) {
