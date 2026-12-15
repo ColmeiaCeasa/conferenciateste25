@@ -272,7 +272,7 @@
       </div>
       <div>
         <label for="filtroTipo">Tipo</label>
-        <select id="filtroTipo">
+        <select id="filtroTipo" onchange="aoAlterarTipo()">
           <option value="todos">Todos os tipos</option>
           <option value="Estoque">Estoque</option>
           <option value="Entrada">Entrada</option>
@@ -405,6 +405,13 @@
   let idsSelecionados = new Set();
   let exibirApenasSelecionados = false;
 
+  function normalizarTipoComparacao(tipo) {
+    const t = (tipo || "").trim().toLowerCase();
+    if (t === "saída" || t === "saida") return "saida";
+    if (t === "reposição" || t === "reposicao") return "reposicao";
+    return t;
+  }
+
   function ordenarPorProduto(a, b) {
     return (a.produto || "").localeCompare((b.produto || ""), "pt-BR", { sensitivity: "base" }) ||
       (a.codigo || "").localeCompare((b.codigo || ""), "pt-BR", { numeric: true });
@@ -434,6 +441,13 @@
     buscarLancamentos();
   }
 
+  function aoAlterarTipo() {
+    exibirApenasSelecionados = false;
+    document.getElementById('btnMostrarTodos').style.display = 'none';
+    document.getElementById('areaRelatorio').style.display = 'none';
+    renderizarTabela();
+  }
+
   async function buscarLancamentos() {
     const tbody = document.getElementById('corpoTabela');
     tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">⏳ Consultando planilha...</td></tr>';
@@ -445,7 +459,7 @@
       get: "lancamentos",
       dataInicio: document.getElementById('dataInicio').value,
       dataFim: document.getElementById('dataFim').value,
-      tipo: document.getElementById('filtroTipo').value,
+      tipo: "todos",
       conferente: document.getElementById('filtroConferente').value.trim()
     });
 
@@ -470,8 +484,13 @@
   }
 
   function obterFiltradosLocalmente() {
+    const tipoSelecionado = normalizarTipoComparacao(document.getElementById('filtroTipo').value);
     const busca = document.getElementById('filtroBusca').value.trim().toLowerCase();
     let base = lancamentosCarregados.slice().sort(ordenarPorProduto);
+
+    if (tipoSelecionado && tipoSelecionado !== "todos") {
+      base = base.filter(item => normalizarTipoComparacao(item.tipo) === tipoSelecionado);
+    }
 
     if (busca) {
       base = base.filter(item =>
@@ -542,11 +561,11 @@
 
     lista.forEach(item => {
       const qtd = Number(item.quantidade) || 0;
-      const t = (item.tipo || "").toLowerCase();
+      const t = normalizarTipoComparacao(item.tipo);
       if (t === "estoque") estoque += qtd;
       else if (t === "entrada") entrada += qtd;
-      else if (t === "saída" || t === "saida") saida += qtd;
-      else if (t === "reposição" || t === "reposicao") reposicao += qtd;
+      else if (t === "saida") saida += qtd;
+      else if (t === "reposicao") reposicao += qtd;
       else if (t === "quebra") quebra += qtd;
     });
 
