@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Conferência Digital Colméia</title>
+
+  <meta name="theme-color" content="#075E54">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/VNQ8ywFQ/Sem-titulo-1.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/VNQ8ywFQ/Sem-titulo-1.png">
+
+  <style>
+    html, body {
+      margin: 0; padding: 0;
+      height: 100%; overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5; color: #333;
+    }
+
+    .header-fixed {
+      position: fixed; top: 0; width: 100%;
+      background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      z-index: 100; padding: 4px 0 0 0;
+    }
+    .container { max-width: 500px; margin: auto; padding: 0 10px; }
+
+    .logo-container { text-align: center; margin-bottom: 0px; }
+    .logo-container img { max-height: 26px; width: auto; }
+
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 1px 0 3px 0;
+    }
+    h1 {
+      color: #075E54; font-size: 13px; text-align: center;
+      margin: 0; font-weight: bold; flex: 1;
+    }
+    .link-consulta {
+      background: #e8f5e9; color: #075E54; border: 1px solid #25D366;
+      border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: bold;
+      text-decoration: none; white-space: nowrap;
+    }
+
+    .header-info {
+      background: #f9f9f9; padding: 4px 6px; border-radius: 6px;
+      border: 1px solid #eee; font-size: 11px; margin-bottom: 4px;
+    }
+
+    select, textarea { width: 100%; padding: 5px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px; box-sizing: border-box; }
+
+    .search-container { position: relative; margin-top: 3px; }
+    .search-input {
+      width: 100%; padding: 5px 30px 5px 8px; border-radius: 6px;
+      border: 1px solid #25D366; font-size: 13px; box-sizing: border-box;
+    }
+    .btn-clear-search {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: #ccc; color: white; border: none; border-radius: 50%;
+      width: 18px; height: 18px; font-size: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .tabs-container { display: flex; background: white; border-top: 1px solid #eee; }
+    .tab-btn {
+      flex: 1; padding: 4px 1px; border: none; background: transparent;
+      font-size: 10px; font-weight: bold; color: #888; cursor: pointer;
+      border-bottom: 3px solid transparent; transition: all 0.3s;
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+    }
+    .tab-btn.active { color: #075E54; border-bottom: 3px solid #25D366; background: #f0fdf4; }
+    .tab-icon { font-size: 12px; }
+
+    .modo-estoque .box-entrada, .modo-estoque .box-saida, .modo-estoque .box-reposicao, .modo-estoque .box-quebra { display: none !important; }
+    .modo-entrada .box-estoque, .modo-entrada .box-saida, .modo-entrada .box-reposicao, .modo-entrada .box-quebra { display: none !important; }
+    .modo-saida .box-estoque, .modo-saida .box-entrada, .modo-saida .box-reposicao, .modo-saida .box-quebra { display: none !important; }
+    .modo-reposicao .box-estoque, .modo-reposicao .box-entrada, .modo-reposicao .box-saida, .modo-reposicao .box-quebra { display: none !important; }
+    .modo-quebra .box-estoque, .modo-quebra .box-entrada, .modo-quebra .box-saida, .modo-quebra .box-reposicao { display: none !important; }
+
+    .scrollable-content {
+      position: absolute;
+      top: 135px;
+      bottom: 125px;
+      left: 0; right: 0;
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+
+    .barra-padrao {
+      display: none;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .barra-padrao.visivel {
+      display: block;
+    }
+    .barra-padrao-titulo {
+      font-size: 11px;
+      font-weight: bold;
+      color: #075E54;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-aplicar-todos {
+      background: #075E54;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .barra-padrao-campos {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .padrao-campo {
+      flex: 1 1 130px;
+      display: flex;
+      flex-direction: column;
+    }
+    .padrao-campo label {
+      font-size: 9px;
+      font-weight: bold;
+      color: #374151;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .padrao-campo input {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid #86efac;
+      border-radius: 5px;
+      font-size: 12px;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .item-row {
+      background: white; border-radius: 6px; margin-bottom: 4px; padding: 6px 10px;
+      display: flex; flex-direction: column;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: background 0.2s;
+      font-size: 13px;
+    }
+    .item-top {
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+    }
+
+    .item-preenchido { background: #e8f5e9 !important; border: 1px solid #25D366; }
+    .input-quebra-ativa { background-color: #ffebee !important; border: 2px solid #d32f2f !important; color: #d32f2f; font-weight: bold; }
+
+    .inputs-group { display: flex; gap: 6px; }
+    .input-box { display: flex; flex-direction: column; align-items: center; }
+    .input-box label { font-size: 9px; color: #888; text-transform: uppercase; font-weight: bold; margin-bottom: 2px; }
+    input[type="number"] { width: 65px; padding: 5px; border: 1px solid #ddd; border-radius: 5px; text-align: center; font-size: 14px; transition: 0.3s; }
+
+    .detalhes-extra {
+      display: none;
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+      gap: 6px;
+    }
+    .detalhes-extra.visivel {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .extra-campo {
+      flex: 1 1 130px;
+      display: flex;
+      flex-direction: column;
+    }
+    .extra-campo label {
+      font-size: 9px;
+      font-weight: bold;
+      color: #555;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .extra-campo input {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 12px;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .footer-fixed {
+      position: fixed; bottom: 0; width: 100%;
+      background: white; border-top: 1px solid #ddd;
+      padding: 6px 0 8px 0; z-index: 100; box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+    }
+    .btn-enviar {
+      width: 90%; max-width: 470px; display: block; margin: auto;
+      padding: 10px; background: #25D366; color: white;
+      border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer;
+    }
+
+    .btn-limpar {
+      width: 90%; max-width: 470px; display: block; margin: 4px auto 0 auto;
+      padding: 6px; background: transparent; color: #d32f2f;
+      border: 1px solid #d32f2f; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+
+    .obs-container { width: 90%; max-width: 470px; margin: 0 auto 5px auto; }
+    .obs-container label { font-size: 11px; }
+    .obs-container textarea { font-size: 12px; padding: 5px; resize: none; }
+
+    .modal { display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); }
+    .modal-content { background: white; margin: 10% auto; padding: 15px; border-radius: 10px; width: 90%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
+    .revisao-texto { white-space: pre-wrap; background: #f4f4f4; padding: 10px; border-radius: 6px; font-size: 12px; margin: 10px 0; border: 1px solid #ddd; }
+    .modal-btns { display: flex; flex-direction: column; gap: 8px; }
+    .modal-btns-row { display: flex; gap: 8px; }
+    .btn-salvar-planilha { flex: 1; background: #075E54; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn-confirmar { flex: 1; background: #25D366; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn-corrigir { width: 100%; background: #666; color: white; border: none; padding: 9px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn-confirmar:disabled, .btn-salvar-planilha:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<div class="header-fixed">
+  <div class="container">
+    <div class="logo-container">
+      <img src="./Conferência Digital Colméia_files/LOGO-COLMEIA.png" alt="Logo Colméia" onerror="this.style.display='none'">
+    </div>
+
+    <div class="top-bar">
+      <h1>Conferência Digital Colméia</h1>
+      <a href="consultar.html" class="link-consulta">📊 Consultar</a>
+    </div>
+
+    <div class="header-info">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span><b>📅</b> <span id="dataHoraAtual"></span></span>
+        <select id="selectConferente" style="width: 55%; padding: 4px; font-size: 12px;">
+          <option value="">👤 Conferente...</option>
+        </select>
+      </div>
+
+      <div class="search-container">
+        <input type="text" id="inputBusca" class="search-input" placeholder="🔍 Buscar produto ou código..." onkeyup="filtrarProdutos()">
+        <button class="btn-clear-search" onclick="limparBusca()">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs-container">
+    <button class="tab-btn active" id="btnEstoque" onclick="mudarAba('estoque')">
+      <span class="tab-icon">📦</span> Estoque
+    </button>
+    <button class="tab-btn" id="btnEntrada" onclick="mudarAba('entrada')">
+      <span class="tab-icon" style="color: #25D366;">⬇️</span> Entrada
+    </button>
+    <button class="tab-btn" id="btnSaida" onclick="mudarAba('saida')">
+      <span class="tab-icon" style="color: #d32f2f;">⬆️</span> Saída
+    </button>
+    <button class="tab-btn" id="btnReposicao" onclick="mudarAba('reposicao')">
+      <span class="tab-icon" style="color: #1976D2;">🔄</span> Reposição
+    </button>
+    <button class="tab-btn" id="btnQuebra" onclick="mudarAba('quebra')">
+      <span class="tab-icon">⚠️</span> Quebra
+    </button>
+  </div>
+</div>
+
+<div class="scrollable-content">
+  <div class="container">
+    <div id="barraPadraoEntrada" class="barra-padrao">
+      <div class="barra-padrao-titulo">
+        <span>⚡ Padrão da Entrada (preenche automaticamente ao digitar qtd.)</span>
+        <button type="button" class="btn-aplicar-todos" onclick="aplicarPadraoEntradaNosPreenchidos()">Aplicar nos itens</button>
+      </div>
+      <div class="barra-padrao-campos">
+        <div class="padrao-campo">
+          <label>Fornecedor padrão</label>
+          <input type="text" id="padraoFornecedor" list="listaFornecedores" placeholder="Ex: Sítio Boa Vista" oninput="sincronizarPadraoEntrada()">
+        </div>
+        <div class="padrao-campo">
+          <label>Nº NF padrão</label>
+          <input type="text" id="padraoNF" list="listaNFs" placeholder="Ex: 45890" oninput="sincronizarPadraoEntrada()">
+        </div>
+      </div>
+    </div>
+
+    <div id="barraPadraoSaida" class="barra-padrao">
+      <div class="barra-padrao-titulo">
+        <span>⚡ Padrão da Saída (preenche automaticamente ao digitar qtd.)</span>
+        <button type="button" class="btn-aplicar-todos" onclick="aplicarPadraoSaidaNosPreenchidos()">Aplicar nos itens</button>
+      </div>
+      <div class="barra-padrao-campos">
+        <div class="padrao-campo">
+          <label>Destino padrão / Para onde sai</label>
+          <input type="text" id="padraoDestino" list="listaDestinos" placeholder="Ex: CD, Box 02, Cliente..." oninput="sincronizarPadraoSaida()">
+        </div>
+      </div>
+    </div>
+
+    <datalist id="listaFornecedores"></datalist>
+    <datalist id="listaNFs"></datalist>
+    <datalist id="listaDestinos"></datalist>
+
+    <div id="listaProdutos" class="modo-estoque"></div>
+  </div>
+</div>
+
+<div class="footer-fixed">
+  <div class="obs-container">
+    <label style="font-weight:bold; color: #555;">📝 Observações:</label>
+    <textarea id="obsGeral" rows="1" placeholder="Notas da carga..."></textarea>
+  </div>
+  <button class="btn-enviar" onclick="abrirRevisao()">📋 Revisar e Enviar</button>
+  <button class="btn-limpar" onclick="confirmarLimpeza()">🗑️ Limpar Tudo</button>
+</div>
+
+<div id="modalRevisao" class="modal">
+  <div class="modal-content">
+    <h3 style="margin-top:0; font-size: 16px;">Revisar Relatório</h3>
+    <div id="corpoRevisao" class="revisao-texto"></div>
+
+    <div class="modal-btns">
+      <div class="modal-btns-row">
+        <button id="btnSalvarPlanilha" class="btn-salvar-planilha" onclick="salvarApenasPlanilha()">💾 Salvar na Planilha</button>
+        <button id="btnConfirmarWhats" class="btn-confirmar" onclick="confirmarEEnviar()">📲 Salvar + WhatsApp</button>
+      </div>
+      <button class="btn-corrigir" onclick="fecharRevisao()">Alterar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfVFZ14_CR_yPnytiSSBJYhdJLAU7wv7Kds65xlcP8v0bJqU3Yvlp-K1O0b4s-K-0E/exec";
+  const STORAGE_KEY_EXTRAS = "colmeia_historico_extras_v1";
+  const STORAGE_KEY_LOTE_ATIVO = "colmeia_lote_ativo_v1";
+
+  let dadosProdutos = [];
+  let itensColetados = [];
+  let mensagemFinal = "";
+  let salvando = false;
+
+  function gerarAssinaturaItens(itens, conferente, obs) {
+    return JSON.stringify({ conferente, obs, itens });
+  }
+
+  function obterOuCriarLoteId(assinaturaAtual) {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY_LOTE_ATIVO);
+      if (raw) {
+        const salvo = JSON.parse(raw);
+        if (salvo && salvo.loteId && salvo.assinatura === assinaturaAtual) {
+          return salvo.loteId;
+        }
+      }
+      const novoLoteId = "LOTE_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      sessionStorage.setItem(STORAGE_KEY_LOTE_ATIVO, JSON.stringify({
+        loteId: novoLoteId,
+        assinatura: assinaturaAtual
+      }));
+      return novoLoteId;
+    } catch (e) {
+      return "LOTE_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+  }
+
+  function limparLoteAtivo() {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY_LOTE_ATIVO);
+    } catch (e) {}
+  }
+
+  function carregarHistoricoExtras() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_EXTRAS);
+      const hist = raw ? JSON.parse(raw) : { fornecedores: [], nfs: [], destinos: [] };
+      preencherDatalist("listaFornecedores", hist.fornecedores || []);
+      preencherDatalist("listaNFs", hist.nfs || []);
+      preencherDatalist("listaDestinos", hist.destinos || []);
+    } catch (e) {}
+  }
+
+  function preencherDatalist(id, lista) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = lista.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join("");
+  }
+
+  function salvarHistoricoExtras(itens) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_EXTRAS);
+      const hist = raw ? JSON.parse(raw) : { fornecedores: [], nfs: [], destinos: [] };
+
+      const addUnico = (arr, val) => {
+        const limpo = (val || "").trim();
+        if (!limpo) return arr;
+        const semDuplicado = arr.filter(x => x.toLowerCase() !== limpo.toLowerCase());
+        return [limpo, ...semDuplicado].slice(0, 20);
+      };
+
+      const fornPadrao = document.getElementById("padraoFornecedor")?.value || "";
+      const nfPadrao = document.getElementById("padraoNF")?.value || "";
+      const destPadrao = document.getElementById("padraoDestino")?.value || "";
+
+      hist.fornecedores = addUnico(hist.fornecedores, fornPadrao);
+      hist.nfs = addUnico(hist.nfs, nfPadrao);
+      hist.destinos = addUnico(hist.destinos, destPadrao);
+
+      itens.forEach(item => {
+        hist.fornecedores = addUnico(hist.fornecedores, item.fornecedor);
+        hist.nfs = addUnico(hist.nfs, item.notaFiscal);
+        hist.destinos = addUnico(hist.destinos, item.destino);
+      });
+
+      localStorage.setItem(STORAGE_KEY_EXTRAS, JSON.stringify(hist));
+      carregarHistoricoExtras();
+    } catch (e) {}
+  }
+
+  function obterDataISO(dateObj = new Date()) {
+    const ano = dateObj.getFullYear();
+    const mes = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const dia = String(dateObj.getDate()).padStart(2, '0');
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  function atualizarDataHora() {
+    const agora = new Date();
+    const formato = agora.toLocaleDateString('pt-BR') + " " + agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+    document.getElementById('dataHoraAtual').innerText = formato;
+  }
+
+  atualizarDataHora();
+  setInterval(atualizarDataHora, 60000);
+  carregarHistoricoExtras();
+
+  function atualizarBarrasPadrao(aba) {
+    document.getElementById('barraPadraoEntrada').classList.toggle('visivel', aba === 'entrada');
+    document.getElementById('barraPadraoSaida').classList.toggle('visivel', aba === 'saida');
+  }
+
+  function mudarAba(aba) {
+    const lista = document.getElementById('listaProdutos');
+    lista.className = `modo-${aba}`;
+
+    ['estoque', 'entrada', 'saida', 'reposicao', 'quebra'].forEach(id => {
+      const btnId = `btn${id.charAt(0).toUpperCase() + id.slice(1)}`;
+      document.getElementById(btnId).classList.toggle('active', id === aba);
+    });
+
+    atualizarBarrasPadrao(aba);
+  }
+
+  function sincronizarPadraoEntrada() {
+    const fornPadrao = document.getElementById('padraoFornecedor').value;
+    const nfPadrao = document.getElementById('padraoNF').value;
+
+    dadosProdutos.forEach((_, index) => {
+      const entQtd = Number(document.getElementById(`ent-${index}`)?.value || 0);
+      if (entQtd > 0) {
+        const fornInput = document.getElementById(`forn-${index}`);
+        const nfInput = document.getElementById(`nf-${index}`);
+        if (fornInput && fornPadrao && !fornInput.dataset.editadoManual) {
+          fornInput.value = fornPadrao;
+        }
+        if (nfInput && nfPadrao && !nfInput.dataset.editadoManual) {
+          nfInput.value = nfPadrao;
+        }
+      }
+    });
+  }
+
+  function aplicarPadraoEntradaNosPreenchidos() {
+    const fornPadrao = document.getElementById('padraoFornecedor').value;
+    const nfPadrao = document.getElementById('padraoNF').value;
+    dadosProdutos.forEach((_, index) => {
+      const entQtd = Number(document.getElementById(`ent-${index}`)?.value || 0);
+      if (entQtd > 0) {
+        const fornInput = document.getElementById(`forn-${index}`);
+        const nfInput = document.getElementById(`nf-${index}`);
+        if (fornInput && fornPadrao) {
+          fornInput.value = fornPadrao;
+          fornInput.dataset.editadoManual = "";
+        }
+        if (nfInput && nfPadrao) {
+          nfInput.value = nfPadrao;
+          nfInput.dataset.editadoManual = "";
+        }
+      }
+    });
+  }
+
+  function sincronizarPadraoSaida() {
+    const destPadrao = document.getElementById('padraoDestino').value;
+    dadosProdutos.forEach((_, index) => {
+      const saiQtd = Number(document.getElementById(`sai-${index}`)?.value || 0);
+      if (saiQtd > 0) {
+        const destInput = document.getElementById(`dest-${index}`);
+        if (destInput && destPadrao && !destInput.dataset.editadoManual) {
+          destInput.value = destPadrao;
+        }
+      }
+    });
+  }
+
+  function aplicarPadraoSaidaNosPreenchidos() {
+    const destPadrao = document.getElementById('padraoDestino').value;
+    dadosProdutos.forEach((_, index) => {
+      const saiQtd = Number(document.getElementById(`sai-${index}`)?.value || 0);
+      if (saiQtd > 0) {
+        const destInput = document.getElementById(`dest-${index}`);
+        if (destInput && destPadrao) {
+          destInput.value = destPadrao;
+          destInput.dataset.editadoManual = "";
+        }
+      }
+    });
+  }
+
+  function checkInput(index) {
+    const estoque = Number(document.getElementById(`estoque-${index}`).value || 0);
+    const entrada = Number(document.getElementById(`ent-${index}`).value || 0);
+    const saida = Number(document.getElementById(`sai-${index}`).value || 0);
+    const reposicao = Number(document.getElementById(`rep-${index}`).value || 0);
+    const qbrInput = document.getElementById(`qbr-${index}`);
+    const qbrValue = Number(qbrInput.value || 0);
+
+    const row = document.getElementById(`row-${index}`);
+    row.classList.toggle('item-preenchido', (estoque > 0 || entrada > 0 || saida > 0 || reposicao > 0 || qbrValue > 0));
+
+    if (qbrValue > 0) {
+      qbrInput.classList.add('input-quebra-ativa');
+    } else {
+      qbrInput.classList.remove('input-quebra-ativa');
+    }
+
+    const boxEntradaExtra = document.getElementById(`extra-ent-${index}`);
+    if (boxEntradaExtra) {
+      boxEntradaExtra.classList.toggle('visivel', entrada > 0);
+      if (entrada > 0) {
+        const fornPadrao = document.getElementById('padraoFornecedor')?.value || "";
+        const nfPadrao = document.getElementById('padraoNF')?.value || "";
+        const fornInput = document.getElementById(`forn-${index}`);
+        const nfInput = document.getElementById(`nf-${index}`);
+        if (fornInput && !fornInput.value && fornPadrao) fornInput.value = fornPadrao;
+        if (nfInput && !nfInput.value && nfPadrao) nfInput.value = nfPadrao;
+      }
+    }
+
+    const boxSaidaExtra = document.getElementById(`extra-sai-${index}`);
+    if (boxSaidaExtra) {
+      boxSaidaExtra.classList.toggle('visivel', saida > 0);
+      if (saida > 0) {
+        const destPadrao = document.getElementById('padraoDestino')?.value || "";
+        const destInput = document.getElementById(`dest-${index}`);
+        if (destInput && !destInput.value && destPadrao) destInput.value = destPadrao;
+      }
+    }
+  }
+
+  function filtrarProdutos() {
+    const termo = document.getElementById('inputBusca').value.toLowerCase();
+    const rows = document.getElementsByClassName('item-row');
+    Array.from(rows).forEach(row => {
+      const texto = row.innerText.toLowerCase();
+      row.style.display = texto.includes(termo) ? "flex" : "none";
+    });
+  }
+
+  function limparBusca() {
+    const input = document.getElementById('inputBusca');
+    input.value = "";
+    filtrarProdutos();
+    input.focus();
+  }
+
+  async function carregarDados() {
+    const lista = document.getElementById('listaProdutos');
+    const select = document.getElementById('selectConferente');
+
+    try {
+      lista.innerHTML = `<p style="text-align:center;">⏳ Carregando produtos...</p>`;
+
+      const response = await fetch(SCRIPT_URL + "?get=produtos", {
+        method: "GET",
+        redirect: "follow"
+      });
+
+      const textoResposta = await response.text();
+      let data;
+      try {
+        data = JSON.parse(textoResposta);
+      } catch (err) {
+        throw new Error("A resposta da planilha não veio em formato JSON. Verifique se a permissão de acesso no Apps Script está como 'Qualquer pessoa'.");
+      }
+
+      if (data.status === "erro") {
+        throw new Error("Erro interno na planilha: " + data.mensagem);
+      }
+
+      select.innerHTML = '<option value="">👤 Conferente...</option>';
+      if (data.conferentes && Array.isArray(data.conferentes)) {
+        data.conferentes.forEach(nome => {
+          const opt = document.createElement('option');
+          opt.value = nome;
+          opt.text = nome;
+          select.appendChild(opt);
+        });
+      }
+
+      dadosProdutos = data.produtos || [];
+      if (dadosProdutos.length === 0) {
+        lista.innerHTML = '<p style="text-align:center;">Nenhum produto encontrado na planilha.</p>';
+        return;
+      }
+
+      let htmlTemporario = "";
+      dadosProdutos.forEach((p, index) => {
+        htmlTemporario += `
+          <div class="item-row" id="row-${index}">
+            <div class="item-top">
+              <div style="flex:1; padding-right:5px;"><b>${p.codigo}</b><br><small style="font-size:11px; color:#555;">${p.nome}</small></div>
+              <div class="inputs-group">
+                <div class="input-box box-estoque"><label>Estoque</label><input type="number" min="0" id="estoque-${index}" oninput="checkInput(${index})" placeholder="0"></div>
+                <div class="input-box box-entrada"><label>Entrada</label><input type="number" min="0" id="ent-${index}" oninput="checkInput(${index})" placeholder="0"></div>
+                <div class="input-box box-saida"><label>Saída</label><input type="number" min="0" id="sai-${index}" oninput="checkInput(${index})" placeholder="0"></div>
+                <div class="input-box box-reposicao"><label>Reposição</label><input type="number" min="0" id="rep-${index}" oninput="checkInput(${index})" placeholder="0"></div>
+                <div class="input-box box-quebra"><label>Quebra</label><input type="number" min="0" id="qbr-${index}" oninput="checkInput(${index})" placeholder="0"></div>
+              </div>
+            </div>
+
+            <div id="extra-ent-${index}" class="detalhes-extra box-entrada">
+              <div class="extra-campo">
+                <label>Fornecedor (opcional)</label>
+                <input type="text" id="forn-${index}" list="listaFornecedores" placeholder="Nome do fornecedor" oninput="this.dataset.editadoManual='1'">
+              </div>
+              <div class="extra-campo">
+                <label>Nº Nota Fiscal (opcional)</label>
+                <input type="text" id="nf-${index}" list="listaNFs" placeholder="Ex: 12345" oninput="this.dataset.editadoManual='1'">
+              </div>
+            </div>
+
+            <div id="extra-sai-${index}" class="detalhes-extra box-saida">
+              <div class="extra-campo">
+                <label>Destino / Para onde sai (opcional)</label>
+                <input type="text" id="dest-${index}" list="listaDestinos" placeholder="Ex: CD, Box, Cliente..." oninput="this.dataset.editadoManual='1'">
+              </div>
+            </div>
+          </div>`;
+      });
+
+      lista.innerHTML = htmlTemporario;
+    } catch (e) {
+      console.error("Erro no carregamento:", e);
+      lista.innerHTML = `
+        <div style="text-align:center; padding:12px; color:#d32f2f; background: #fff3f3; border-radius: 8px; border: 1px solid #ffcdd2; margin: 10px;">
+          <p style="margin-top:0; font-size:13px;"><b>⚠️ Erro ao ler dados da planilha:</b></p>
+          <p style="font-size:11px; text-align:left; background:white; padding:8px; border-radius:4px; word-break:break-word;">${e.message}</p>
+          <button onclick="carregarDados()" style="padding:6px 12px; background:#075E54; color:white; border:none; border-radius:4px; cursor:pointer; font-size:12px;">Tentar Novamente</button>
+        </div>`;
+    }
+  }
+
+  function abrirRevisao() {
+    const conferente = document.getElementById('selectConferente').value;
+    const obs = document.getElementById('obsGeral').value.trim();
+    if (!conferente) return alert("Selecione o conferente!");
+
+    const dataHoraFinal = document.getElementById('dataHoraAtual').innerText;
+
+    let msg = `*RELATÓRIO DE CONFERÊNCIA*\n`;
+    msg += `🏢 *CONFERÊNCIA DIGITAL COLMÉIA*\n`;
+    msg += `📅 Data/Hora: ${dataHoraFinal}\n`;
+    msg += `👤 Conferente: ${conferente}\n`;
+    msg += `----------------------------\n\n`;
+
+    itensColetados = [];
+    let temDados = false;
+
+    dadosProdutos.forEach((p, index) => {
+      const e = Number(document.getElementById(`estoque-${index}`).value || 0);
+      const en = Number(document.getElementById(`ent-${index}`).value || 0);
+      const sa = Number(document.getElementById(`sai-${index}`).value || 0);
+      const r = Number(document.getElementById(`rep-${index}`).value || 0);
+      const b = Number(document.getElementById(`qbr-${index}`).value || 0);
+
+      const fornecedor = (document.getElementById(`forn-${index}`)?.value || "").trim();
+      const notaFiscal = (document.getElementById(`nf-${index}`)?.value || "").trim();
+      const destino = (document.getElementById(`dest-${index}`)?.value || "").trim();
+
+      if (e > 0 || en > 0 || sa > 0 || r > 0 || b > 0) {
+        temDados = true;
+        msg += `📦 *${p.nome}*\n`;
+
+        const infos = [];
+        if (e > 0) {
+          infos.push(`Estoque: ${e}`);
+          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Estoque", quantidade: e });
+        }
+        if (en > 0) {
+          let textoEnt = `Entrada: ${en}`;
+          if (fornecedor) textoEnt += ` (Forn: ${fornecedor})`;
+          if (notaFiscal) textoEnt += ` [NF: ${notaFiscal}]`;
+          infos.push(textoEnt);
+          itensColetados.push({
+            codigo: p.codigo,
+            produto: p.nome,
+            tipo: "Entrada",
+            quantidade: en,
+            fornecedor: fornecedor,
+            notaFiscal: notaFiscal
+          });
+        }
+        if (sa > 0) {
+          let textoSai = `Saída: ${sa}`;
+          if (destino) textoSai += ` (Destino: ${destino})`;
+          infos.push(textoSai);
+          itensColetados.push({
+            codigo: p.codigo,
+            produto: p.nome,
+            tipo: "Saída",
+            quantidade: sa,
+            destino: destino
+          });
+        }
+        if (r > 0) {
+          infos.push(`Reposição: ${r}`);
+          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Reposição", quantidade: r });
+        }
+        if (b > 0) {
+          infos.push(`Quebra: ${b}`);
+          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Quebra", quantidade: b });
+        }
+
+        msg += infos.join(" | ") + `\n\n`;
+      }
+    });
+
+    if (obs) msg += `📝 *Obs:* ${obs}\n`;
+    if (!temDados) return alert("Preencha ao menos um item!");
+
+    mensagemFinal = msg;
+    document.getElementById('corpoRevisao').innerText = msg;
+    document.getElementById('modalRevisao').style.display = 'block';
+  }
+
+  function fecharRevisao() {
+    document.getElementById('modalRevisao').style.display = 'none';
+  }
+
+  function limparFormulario() {
+    dadosProdutos.forEach((p, index) => {
+      const e = document.getElementById(`estoque-${index}`);
+      const en = document.getElementById(`ent-${index}`);
+      const sa = document.getElementById(`sai-${index}`);
+      const r = document.getElementById(`rep-${index}`);
+      const b = document.getElementById(`qbr-${index}`);
+      const forn = document.getElementById(`forn-${index}`);
+      const nf = document.getElementById(`nf-${index}`);
+      const dest = document.getElementById(`dest-${index}`);
+      const extraEnt = document.getElementById(`extra-ent-${index}`);
+      const extraSai = document.getElementById(`extra-sai-${index}`);
+
+      if (e) e.value = "";
+      if (en) en.value = "";
+      if (sa) sa.value = "";
+      if (r) r.value = "";
+      if (forn) { forn.value = ""; forn.dataset.editadoManual = ""; }
+      if (nf) { nf.value = ""; nf.dataset.editadoManual = ""; }
+      if (dest) { dest.value = ""; dest.dataset.editadoManual = ""; }
+      if (extraEnt) extraEnt.classList.remove('visivel');
+      if (extraSai) extraSai.classList.remove('visivel');
+
+      if (b) {
+        b.value = "";
+        b.classList.remove('input-quebra-ativa');
+      }
+      const row = document.getElementById(`row-${index}`);
+      if (row) row.classList.remove('item-preenchido');
+    });
+
+    if (document.getElementById('padraoFornecedor')) document.getElementById('padraoFornecedor').value = "";
+    if (document.getElementById('padraoNF')) document.getElementById('padraoNF').value = "";
+    if (document.getElementById('padraoDestino')) document.getElementById('padraoDestino').value = "";
+
+    document.getElementById('obsGeral').value = "";
+    document.getElementById('inputBusca').value = "";
+    document.getElementById('selectConferente').value = "";
+    itensColetados = [];
+    limparLoteAtivo();
+
+    document.querySelector('.scrollable-content').scrollTop = 0;
+    mudarAba('estoque');
+  }
+
+  function confirmarLimpeza() {
+    if (confirm("⚠️ Tem certeza que deseja apagar todos os dados preenchidos? Essa ação não pode ser desfeita.")) {
+      limparFormulario();
+    }
+  }
+
+  async function salvarNaPlanilha() {
+    if (salvando) return false;
+    salvando = true;
+
+    const btnPlanilha = document.getElementById('btnSalvarPlanilha');
+    const btnWhats = document.getElementById('btnConfirmarWhats');
+    const textoOriginalPlanilha = btnPlanilha.innerText;
+    const textoOriginalWhats = btnWhats.innerText;
+
+    btnPlanilha.disabled = true;
+    btnWhats.disabled = true;
+    btnPlanilha.innerText = "⏳ Salvando...";
+
+    try {
+      const conferenteAtual = document.getElementById('selectConferente').value;
+      const obsAtual = document.getElementById('obsGeral').value.trim();
+      const assinatura = gerarAssinaturaItens(itensColetados, conferenteAtual, obsAtual);
+      const loteId = obterOuCriarLoteId(assinatura);
+
+      const payload = {
+        acao: "salvar",
+        loteId: loteId,
+        dataHora: document.getElementById('dataHoraAtual').innerText,
+        dataISO: obterDataISO(),
+        conferente: conferenteAtual,
+        observacao: obsAtual,
+        itens: itensColetados
+      };
+
+      const resp = await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        body: JSON.stringify(payload)
+      });
+
+      const texto = await resp.text();
+      const resultado = JSON.parse(texto);
+
+      if (resultado.status === "erro") {
+        throw new Error(resultado.mensagem);
+      }
+
+      salvarHistoricoExtras(itensColetados);
+      limparLoteAtivo();
+      return true;
+    } catch (err) {
+      alert("❌ Erro ao salvar na planilha: " + err.message + "\n\nSe já tiver salvo antes de dar erro, o sistema não vai duplicar ao tentar novamente.");
+      return false;
+    } finally {
+      salvando = false;
+      btnPlanilha.disabled = false;
+      btnWhats.disabled = false;
+      btnPlanilha.innerText = textoOriginalPlanilha;
+      btnWhats.innerText = textoOriginalWhats;
+    }
+  }
+
+  async function salvarApenasPlanilha() {
+    const ok = await salvarNaPlanilha();
+    if (ok) {
+      alert("✅ Lançamentos salvos na planilha com sucesso!");
+      fecharRevisao();
+      limparFormulario();
+    }
+  }
+
+  async function confirmarEEnviar() {
+    const ok = await salvarNaPlanilha();
+    if (!ok) return;
+
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(mensagemFinal)}`;
+    fecharRevisao();
+    limparFormulario();
+    window.scrollTo(0, 0);
+    window.location.href = url;
+  }
+
+  carregarDados();
+</script>
+
+</body>
+</html>
