@@ -117,6 +117,7 @@
     .btn-hoje { background: #e8f5e9; color: #075E54; border: 1px solid #25D366; }
     .btn-relatorio { background: #075E54; color: white; }
     .btn-pdf { background: #1976D2; color: white; }
+    .btn-cupom { background: #111827; color: white; }
     .btn-editar { background: #f59e0b; color: white; padding: 5px 8px; font-size: 12px; }
     .btn-excluir { background: #d32f2f; color: white; padding: 5px 8px; font-size: 12px; }
     .btn-excluir-lote { background: #b91c1c; color: white; }
@@ -185,6 +186,13 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+    .relatorio-acoes select {
+      width: auto;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: bold;
     }
     .relatorio-texto {
       white-space: pre;
@@ -196,6 +204,101 @@
       padding: 12px;
       border-radius: 6px;
       border: 1px solid #ddd;
+      margin-top: 8px;
+    }
+
+    /* Área do Cupom Térmico */
+    .cupom-container {
+      display: none;
+      margin-top: 14px;
+      background: #fff;
+      border: 1px dashed #374151;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .cupom-preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .cupom-folha {
+      margin: 0 auto;
+      background: #fff;
+      color: #000;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.35;
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+    }
+    .cupom-folha.bobina-80 {
+      width: 80mm;
+      max-width: 100%;
+    }
+    .cupom-folha.bobina-58 {
+      width: 58mm;
+      max-width: 100%;
+      font-size: 11px;
+    }
+    .cupom-logo-wrap {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .cupom-logo-wrap img {
+      max-height: 36px;
+      max-width: 100%;
+      width: auto;
+      display: inline-block;
+    }
+    .cupom-titulo {
+      text-align: center;
+      font-weight: bold;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .cupom-meta {
+      font-size: 11px;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+    .cupom-div {
+      border-top: 1px dashed #000;
+      margin: 6px 0;
+    }
+    .cupom-item {
+      margin-bottom: 7px;
+      padding-bottom: 5px;
+      border-bottom: 1px dotted #9ca3af;
+      word-break: break-word;
+    }
+    .cupom-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .cupom-item-prod {
+      font-weight: bold;
+    }
+    .cupom-item-qtd {
+      margin-top: 1px;
+    }
+    .cupom-item-extra {
+      font-size: 11px;
+      margin-top: 1px;
+    }
+    .cupom-item-hora {
+      font-size: 10px;
+      color: #374151;
+      margin-top: 1px;
+    }
+    .cupom-rodape {
+      text-align: center;
+      font-size: 11px;
       margin-top: 8px;
     }
 
@@ -218,7 +321,7 @@
     .campo-modal { margin-bottom: 10px; }
 
     @media print {
-      .topbar, .filtros-grid, .acoes-filtro, .no-print, .col-acoes, .col-check {
+      .topbar, .filtros-grid, .acoes-filtro, .no-print, .col-acoes, .col-check, .card-tabela, .cupom-preview-toolbar {
         display: none !important;
       }
       body {
@@ -231,22 +334,57 @@
       .container {
         max-width: 100%;
         margin: 0;
-        padding: 0 8px;
+        padding: 0;
       }
       .card {
         box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      /* Modo impressão de cupom térmico */
+      body.modo-impressao-cupom .relatorio-box {
+        display: none !important;
+      }
+      body.modo-impressao-cupom .cupom-container {
+        display: block !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.modo-impressao-cupom .cupom-folha {
+        border: none !important;
+        padding: 0 2mm !important;
+        margin: 0 !important;
+      }
+      body.modo-impressao-cupom .cupom-folha.bobina-80 {
+        width: 76mm !important;
+      }
+      body.modo-impressao-cupom .cupom-folha.bobina-58 {
+        width: 54mm !important;
+        font-size: 10px !important;
+      }
+
+      /* Modo impressão padrão / PDF */
+      body:not(.modo-impressao-cupom) .cupom-container {
+        display: none !important;
+      }
+      body:not(.modo-impressao-cupom) .card {
+        box-shadow: none;
         border: 1px solid #e5e7eb;
         margin-bottom: 10px;
+        padding: 12px;
       }
-      .relatorio-box {
+      body:not(.modo-impressao-cupom) .relatorio-box {
         display: block !important;
         margin-top: 0;
       }
-      .relatorio-texto {
+      body:not(.modo-impressao-cupom) .relatorio-texto {
         white-space: pre-wrap;
         overflow-x: visible;
       }
-      .tabela-wrap {
+      body:not(.modo-impressao-cupom) .tabela-wrap {
         overflow-x: visible;
       }
     }
@@ -297,6 +435,7 @@
       <button class="btn-buscar" onclick="buscarLancamentos()">🔍 Consultar</button>
       <button class="btn-hoje" onclick="filtrarHoje()">📅 Lançamentos do Dia</button>
       <button class="btn-relatorio" onclick="gerarRelatorio()">📄 Gerar Relatório</button>
+      <button class="btn-cupom" onclick="imprimirCupomTermico()">🧾 Imprimir Cupom</button>
       <button class="btn-excluir-lote" onclick="excluirSelecionados()">🗑️ Excluir Selecionados</button>
       <button id="btnMostrarTodos" class="btn-hoje" style="display:none;" onclick="mostrarTodosFiltrados()">↩️ Mostrar Todos Filtrados</button>
       <span id="contadorSelecao" class="contador-selecao">Selecionados: 0</span>
@@ -306,11 +445,27 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <strong>📄 Relatório Consolidado (Apenas Itens Selecionados)</strong>
         <div class="relatorio-acoes no-print">
+          <select id="larguraBobina" onchange="atualizarLarguraBobina()">
+            <option value="80">Bobina 80mm</option>
+            <option value="58">Bobina 58mm</option>
+          </select>
+          <button class="btn-cupom" onclick="imprimirCupomTermico()">🧾 Cupom Térmico</button>
           <button class="btn-hoje" onclick="copiarRelatorio()">📋 Copiar Relatório</button>
           <button class="btn-pdf" onclick="gerarPdfVisualizacao()">📥 Gerar PDF</button>
         </div>
       </div>
       <div id="textoRelatorio" class="relatorio-texto"></div>
+    </div>
+
+    <div id="areaCupom" class="cupom-container">
+      <div class="cupom-preview-toolbar no-print">
+        <strong>🧾 Prévia do Cupom Térmico</strong>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-buscar" onclick="window.print()">🖨️ Imprimir Agora</button>
+          <button class="btn-hoje" onclick="fecharCupom()">Fechar Prévia</button>
+        </div>
+      </div>
+      <div id="folhaCupom" class="cupom-folha bobina-80"></div>
     </div>
   </div>
 
@@ -403,9 +558,18 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1gIBbcsGNdnyyoF5Qh44toHxUOcnFMC2225aYJvESy7rXTrHOYyI6V-C3ar77Juak/exec";
+  const LOGO_COLMEIA_URL = "./Conferência Digital Colméia_files/LOGO-COLMEIA.png";
   let lancamentosCarregados = [];
   let idsSelecionados = new Set();
   let exibirApenasSelecionados = false;
+
+  function escaparHtml(texto) {
+    return (texto || "").toString()
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function normalizarTipoComparacao(tipo) {
     const t = (tipo || "").trim().toLowerCase();
@@ -480,6 +644,7 @@
     exibirApenasSelecionados = false;
     document.getElementById('btnMostrarTodos').style.display = 'none';
     document.getElementById('areaRelatorio').style.display = 'none';
+    document.getElementById('areaCupom').style.display = 'none';
     renderizarTabela();
   }
 
@@ -489,6 +654,7 @@
     exibirApenasSelecionados = false;
     document.getElementById('btnMostrarTodos').style.display = 'none';
     document.getElementById('areaRelatorio').style.display = 'none';
+    document.getElementById('areaCupom').style.display = 'none';
 
     const params = new URLSearchParams({
       get: "lancamentos",
@@ -858,7 +1024,105 @@
     return true;
   }
 
+  function atualizarLarguraBobina() {
+    const mm = document.getElementById('larguraBobina').value || "80";
+    const folha = document.getElementById('folhaCupom');
+    folha.classList.remove('bobina-80', 'bobina-58');
+    folha.classList.add(mm === "58" ? "bobina-58" : "bobina-80");
+  }
+
+  function montarCupomTermico(lista) {
+    const agora = new Date();
+    const emissao = agora.toLocaleDateString('pt-BR') + " " + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const dIni = document.getElementById('dataInicio').value || "-";
+    const dFim = document.getElementById('dataFim').value || "-";
+    const confFiltro = document.getElementById('filtroConferente').value;
+    const conferentesLista = Array.from(new Set(lista.map(x => (x.conferente || "").trim()).filter(Boolean)));
+    const resumoConferente = confFiltro
+      ? confFiltro
+      : (conferentesLista.length === 1 ? conferentesLista[0] : (conferentesLista.length > 1 ? `Vários (${conferentesLista.join(", ")})` : "-"));
+
+    const itensHtml = lista.map(item => {
+      const cod = (item.codigo || "").toString().trim();
+      const prod = (item.produto || "").trim().toUpperCase();
+      const titulo = cod ? `(${escaparHtml(cod)}) ${escaparHtml(prod)}` : escaparHtml(prod);
+      const tipo = escaparHtml(item.tipo || "");
+      const qtd = escaparHtml(item.quantidade ?? 0);
+      const confItem = escaparHtml(item.conferente || "-");
+      const dataHoraItem = escaparHtml(item.dataHora || "-");
+
+      const tipoComp = normalizarTipoComparacao(item.tipo);
+      const detalhes = [];
+      if (tipoComp === "entrada") {
+        if (item.fornecedor) detalhes.push(`Forn: ${escaparHtml(item.fornecedor)}`);
+        if (item.notaFiscal) detalhes.push(`NF: ${escaparHtml(item.notaFiscal)}`);
+      } else if (tipoComp === "saida") {
+        if (item.destino) detalhes.push(`Destino: ${escaparHtml(item.destino)}`);
+      } else {
+        if (item.fornecedor) detalhes.push(`Forn: ${escaparHtml(item.fornecedor)}`);
+        if (item.notaFiscal) detalhes.push(`NF: ${escaparHtml(item.notaFiscal)}`);
+        if (item.destino) detalhes.push(`Destino: ${escaparHtml(item.destino)}`);
+      }
+
+      return `
+        <div class="cupom-item">
+          <div class="cupom-item-prod">${titulo}</div>
+          <div class="cupom-item-qtd">${tipo}: <b>${qtd}</b></div>
+          ${detalhes.length > 0 ? `<div class="cupom-item-extra">${detalhes.join(" | ")}</div>` : ""}
+          <div class="cupom-item-hora">Conf: ${confItem} | ${dataHoraItem}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById('folhaCupom').innerHTML = `
+      <div class="cupom-logo-wrap">
+        <img src="${LOGO_COLMEIA_URL}" alt="Colméia" onerror="this.style.display='none'">
+      </div>
+      <div class="cupom-titulo">COLMÉIA - COMPROVANTE</div>
+      <div class="cupom-meta">
+        <div><b>Emissão:</b> ${escaparHtml(emissao)}</div>
+        <div><b>Período:</b> ${escaparHtml(dIni)} a ${escaparHtml(dFim)}</div>
+        <div><b>Conferente:</b> ${escaparHtml(resumoConferente)}</div>
+        <div><b>Itens:</b> ${lista.length}</div>
+      </div>
+      <div class="cupom-div"></div>
+      ${itensHtml}
+      <div class="cupom-div"></div>
+      <div class="cupom-rodape">Conferência Digital Colméia</div>
+    `;
+  }
+
+  function imprimirCupomTermico() {
+    const lista = obterSelecionadosFiltrados().slice().sort(ordenarPorProduto);
+    if (lista.length === 0) {
+      alert("⚠️ Selecione ao menos um item na caixa de seleção para imprimir o cupom.");
+      return;
+    }
+
+    exibirApenasSelecionados = true;
+    document.getElementById('btnMostrarTodos').style.display = 'inline-block';
+    renderizarTabela();
+
+    atualizarLarguraBobina();
+    montarCupomTermico(lista);
+    document.getElementById('areaCupom').style.display = 'block';
+
+    document.body.classList.add('modo-impressao-cupom');
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('modo-impressao-cupom');
+      }, 300);
+    }, 80);
+  }
+
+  function fecharCupom() {
+    document.body.classList.remove('modo-impressao-cupom');
+    document.getElementById('areaCupom').style.display = 'none';
+  }
+
   function gerarPdfVisualizacao() {
+    document.body.classList.remove('modo-impressao-cupom');
     const area = document.getElementById('areaRelatorio');
     if (area.style.display === 'none' || !document.getElementById('textoRelatorio').innerText.trim()) {
       const ok = gerarRelatorio();
