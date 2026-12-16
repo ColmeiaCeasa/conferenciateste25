@@ -589,6 +589,12 @@
     return `${qtd} ${u}`;
   }
 
+  function formatarMapaUnidades(mapaUnid) {
+    const entradas = Object.entries(mapaUnid || {}).filter(([, val]) => Number(val) > 0);
+    if (entradas.length === 0) return "";
+    return entradas.map(([unid, total]) => formatarQtdUnid(total, unid)).join(" / ");
+  }
+
   function normalizarTipoComparacao(tipo) {
     const t = (tipo || "").trim().toLowerCase();
     if (t === "saída" || t === "saida") return "saida";
@@ -975,18 +981,18 @@
       const codProd = (item.codigo || "").toString().trim();
       const chave = `${nomeProd}||${codProd}`;
       const qtd = Number(item.quantidade) || 0;
-      const unid = (item.unidade || "CX").toString().trim() || "CX";
+      const unid = ((item.unidade || "CX").toString().trim() || "CX").toUpperCase();
       const t = (item.tipo || "").trim();
 
       if (!porProduto[chave]) {
         porProduto[chave] = {
           nome: nomeProd,
           codigo: codProd,
-          Estoque: [],
-          Entrada: [],
-          "Saída": [],
-          "Reposição": [],
-          Quebra: [],
+          Estoque: {},
+          Entrada: {},
+          "Saída": {},
+          "Reposição": {},
+          Quebra: {},
           extras: []
         };
       }
@@ -999,7 +1005,7 @@
         t.toLowerCase() === "quebra" ? "Quebra" : t;
 
       if (porProduto[chave][tipoNorm] !== undefined) {
-        porProduto[chave][tipoNorm].push(formatarQtdUnid(qtd, unid));
+        porProduto[chave][tipoNorm][unid] = (porProduto[chave][tipoNorm][unid] || 0) + qtd;
       }
 
       const infoExtra = [];
@@ -1023,11 +1029,17 @@
       const cabecalhoProd = p.codigo ? `(${p.codigo}) ${p.nome}` : p.nome;
 
       const partes = [];
-      if (p.Estoque.length > 0) partes.push(`Estoque: ${p.Estoque.join(" + ")}`);
-      if (p.Entrada.length > 0) partes.push(`Entrada: ${p.Entrada.join(" + ")}`);
-      if (p["Saída"].length > 0) partes.push(`Saída: ${p["Saída"].join(" + ")}`);
-      if (p["Reposição"].length > 0) partes.push(`Reposição: ${p["Reposição"].join(" + ")}`);
-      if (p.Quebra.length > 0) partes.push(`Quebra: ${p.Quebra.join(" + ")}`);
+      const estFmt = formatarMapaUnidades(p.Estoque);
+      const entFmt = formatarMapaUnidades(p.Entrada);
+      const saiFmt = formatarMapaUnidades(p["Saída"]);
+      const repFmt = formatarMapaUnidades(p["Reposição"]);
+      const qbrFmt = formatarMapaUnidades(p.Quebra);
+
+      if (estFmt) partes.push(`Estoque: ${estFmt}`);
+      if (entFmt) partes.push(`Entrada: ${entFmt}`);
+      if (saiFmt) partes.push(`Saída: ${saiFmt}`);
+      if (repFmt) partes.push(`Reposição: ${repFmt}`);
+      if (qbrFmt) partes.push(`Quebra: ${qbrFmt}`);
 
       const resumoQtd = partes.join("   ");
       const sufixoExtra = p.extras.length > 0 ? `   [${p.extras.join(" ; ")}]` : "";
