@@ -461,7 +461,7 @@
       <div class="cupom-preview-toolbar no-print">
         <strong>🧾 Prévia do Cupom Térmico</strong>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <button class="btn-buscar" onclick="window.print()">🖨️ Imprimir Agora</button>
+          <button class="btn-buscar" onclick="imprimirPreviaCupom()">🖨️ Imprimir Agora</button>
           <button class="btn-hoje" onclick="fecharCupom()">Fechar Prévia</button>
         </div>
       </div>
@@ -1102,6 +1102,26 @@
     exibirApenasSelecionados = true;
     document.getElementById('btnMostrarTodos').style.display = 'inline-block';
     renderizarTabela();
+
+    atualizarLarguraBobina();
+    montarCupomTermico(lista);
+    document.getElementById('areaCupom').style.display = 'block';
+
+    document.body.classList.add('modo-impressao-cupom');
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('modo-impressao-cupom');
+      }, 300);
+    }, 80);
+  }
+
+  function imprimirPreviaCupom() {
+    const lista = obterSelecionadosFiltrados().slice().sort(ordenarPorProduto);
+    if (lista.length === 0) {
+      alert("⚠️ Selecione ao menos um item na caixa de seleção para imprimir o cupom.");
+      return;
+    }
 
     atualizarLarguraBobina();
     montarCupomTermico(lista);
