@@ -158,10 +158,22 @@
     .item-preenchido { background: #e8f5e9 !important; border: 1px solid #25D366; }
     .input-quebra-ativa { background-color: #ffebee !important; border: 2px solid #d32f2f !important; color: #d32f2f; font-weight: bold; }
 
-    .inputs-group { display: flex; gap: 6px; }
+    .inputs-group { display: flex; gap: 6px; align-items: flex-end; }
     .input-box { display: flex; flex-direction: column; align-items: center; }
     .input-box label { font-size: 9px; color: #888; text-transform: uppercase; font-weight: bold; margin-bottom: 2px; }
-    input[type="number"] { width: 65px; padding: 5px; border: 1px solid #ddd; border-radius: 5px; text-align: center; font-size: 14px; transition: 0.3s; }
+    input[type="number"] { width: 62px; padding: 5px; border: 1px solid #ddd; border-radius: 5px; text-align: center; font-size: 14px; transition: 0.3s; }
+    .select-unidade {
+      width: auto;
+      min-width: 54px;
+      padding: 5px 4px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #fafafa;
+      color: #333;
+      height: 30px;
+    }
 
     .detalhes-extra {
       display: none;
@@ -253,7 +265,8 @@
       .item-row { padding: 9px 14px; margin-bottom: 6px; font-size: 14px; }
       .item-row b { font-size: 14px; }
       .item-row small { font-size: 12px !important; }
-      input[type="number"] { width: 88px; padding: 6px; font-size: 15px; }
+      input[type="number"] { width: 82px; padding: 6px; font-size: 15px; }
+      .select-unidade { min-width: 60px; height: 32px; font-size: 12px; padding: 5px 6px; }
       .extra-campo input { padding: 6px 10px; font-size: 13px; }
 
       .footer-fixed { padding: 8px 0 10px 0; }
@@ -292,7 +305,7 @@
       </div>
 
       <div class="search-container">
-        <input type="text" id="inputBusca" class="search-input" placeholder="🔍 Buscar produto ou código..." onkeyup="filtrarProdutos()">
+        <input type="text" id="inputBusca" class="search-input" placeholder="🔍 Buscar produto ou código..." onkeyup="filtrarProdutos()" onkeydown="tratarEnterBusca(event)">
         <button class="btn-clear-search" onclick="limparBusca()">✕</button>
       </div>
     </div>
@@ -382,14 +395,19 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1gIBbcsGNdnyyoF5Qh44toHxUOcnFMC2225aYJvESy7rXTrHOYyI6V-C3ar77Juak/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwNABd5VdxtMZ_DhrC29_fakE665YVmS-nSzq4AxFeuNyvhNQuSAIAqd3BcgF5fdzsN/exec";
   const STORAGE_KEY_EXTRAS = "colmeia_historico_extras_v1";
   const STORAGE_KEY_LOTE_ATIVO = "colmeia_lote_ativo_v1";
+  const UNIDADES_OPCOES = ["CX", "UN", "SC", "KG", "MÇ", "BDJ", "PCT"];
 
   let dadosProdutos = [];
   let itensColetados = [];
   let mensagemFinal = "";
   let salvando = false;
+
+  function gerarOptionsUnidade() {
+    return UNIDADES_OPCOES.map(u => `<option value="${u}"${u === "CX" ? " selected" : ""}>${u}</option>`).join("");
+  }
 
   function gerarAssinaturaItens(itens, conferente, obs) {
     return JSON.stringify({ conferente, obs, itens });
@@ -609,6 +627,60 @@
     }
   }
 
+  function elementoVisivel(el) {
+    if (!el) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    return el.getClientRects().length > 0;
+  }
+
+  function obterCamposNavegaveis() {
+    const campos = [];
+    dadosProdutos.forEach((_, idx) => {
+      const ids = [
+        `estoque-${idx}`,
+        `ent-${idx}`,
+        `sai-${idx}`,
+        `rep-${idx}`,
+        `qbr-${idx}`,
+        `forn-${idx}`,
+        `nf-${idx}`,
+        `dest-${idx}`
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (elementoVisivel(el)) campos.push(el);
+      });
+    });
+    return campos;
+  }
+
+  function avancarComEnter(event, atualEl) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+
+    const campos = obterCamposNavegaveis();
+    const pos = campos.indexOf(atualEl);
+    if (pos !== -1 && pos < campos.length - 1) {
+      const proximo = campos[pos + 1];
+      proximo.focus();
+      if (proximo.tagName === "INPUT" && proximo.type === "number") {
+        proximo.select();
+      }
+      proximo.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function tratarEnterBusca(event) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const campos = obterCamposNavegaveis();
+    if (campos.length > 0) {
+      campos[0].focus();
+      if (campos[0].type === "number") campos[0].select();
+    }
+  }
+
   function filtrarProdutos() {
     const termo = document.getElementById('inputBusca').value.toLowerCase();
     const rows = document.getElementsByClassName('item-row');
@@ -665,6 +737,7 @@
         return;
       }
 
+      const optsUnidade = gerarOptionsUnidade();
       let htmlTemporario = "";
       dadosProdutos.forEach((p, index) => {
         htmlTemporario += `
@@ -672,29 +745,30 @@
             <div class="item-top">
               <div style="flex:1; padding-right:5px;"><b>${p.codigo}</b><br><small style="font-size:11px; color:#555;">${p.nome}</small></div>
               <div class="inputs-group">
-                <div class="input-box box-estoque"><label>Estoque</label><input type="number" min="0" id="estoque-${index}" oninput="checkInput(${index})" placeholder="0"></div>
-                <div class="input-box box-entrada"><label>Entrada</label><input type="number" min="0" id="ent-${index}" oninput="checkInput(${index})" placeholder="0"></div>
-                <div class="input-box box-saida"><label>Saída</label><input type="number" min="0" id="sai-${index}" oninput="checkInput(${index})" placeholder="0"></div>
-                <div class="input-box box-reposicao"><label>Reposição</label><input type="number" min="0" id="rep-${index}" oninput="checkInput(${index})" placeholder="0"></div>
-                <div class="input-box box-quebra"><label>Quebra</label><input type="number" min="0" id="qbr-${index}" oninput="checkInput(${index})" placeholder="0"></div>
+                <div class="input-box box-estoque"><label>Estoque</label><input type="number" min="0" id="estoque-${index}" oninput="checkInput(${index})" onkeydown="avancarComEnter(event, this)" placeholder="0"></div>
+                <div class="input-box box-entrada"><label>Entrada</label><input type="number" min="0" id="ent-${index}" oninput="checkInput(${index})" onkeydown="avancarComEnter(event, this)" placeholder="0"></div>
+                <div class="input-box box-saida"><label>Saída</label><input type="number" min="0" id="sai-${index}" oninput="checkInput(${index})" onkeydown="avancarComEnter(event, this)" placeholder="0"></div>
+                <div class="input-box box-reposicao"><label>Reposição</label><input type="number" min="0" id="rep-${index}" oninput="checkInput(${index})" onkeydown="avancarComEnter(event, this)" placeholder="0"></div>
+                <div class="input-box box-quebra"><label>Quebra</label><input type="number" min="0" id="qbr-${index}" oninput="checkInput(${index})" onkeydown="avancarComEnter(event, this)" placeholder="0"></div>
+                <div class="input-box"><label>Unid.</label><select id="unid-${index}" class="select-unidade">${optsUnidade}</select></div>
               </div>
             </div>
 
             <div id="extra-ent-${index}" class="detalhes-extra box-entrada">
               <div class="extra-campo">
                 <label>Fornecedor (opcional)</label>
-                <input type="text" id="forn-${index}" list="listaFornecedores" placeholder="Nome do fornecedor" oninput="this.dataset.editadoManual='1'">
+                <input type="text" id="forn-${index}" list="listaFornecedores" placeholder="Nome do fornecedor" oninput="this.dataset.editadoManual='1'" onkeydown="avancarComEnter(event, this)">
               </div>
               <div class="extra-campo">
                 <label>Nº Nota Fiscal (opcional)</label>
-                <input type="text" id="nf-${index}" list="listaNFs" placeholder="Ex: 12345" oninput="this.dataset.editadoManual='1'">
+                <input type="text" id="nf-${index}" list="listaNFs" placeholder="Ex: 12345" oninput="this.dataset.editadoManual='1'" onkeydown="avancarComEnter(event, this)">
               </div>
             </div>
 
             <div id="extra-sai-${index}" class="detalhes-extra box-saida">
               <div class="extra-campo">
                 <label>Destino / Para onde sai (opcional)</label>
-                <input type="text" id="dest-${index}" list="listaDestinos" placeholder="Ex: CD, Box, Cliente..." oninput="this.dataset.editadoManual='1'">
+                <input type="text" id="dest-${index}" list="listaDestinos" placeholder="Ex: CD, Box, Cliente..." oninput="this.dataset.editadoManual='1'" onkeydown="avancarComEnter(event, this)">
               </div>
             </div>
           </div>`;
@@ -734,6 +808,7 @@
       const sa = Number(document.getElementById(`sai-${index}`).value || 0);
       const r = Number(document.getElementById(`rep-${index}`).value || 0);
       const b = Number(document.getElementById(`qbr-${index}`).value || 0);
+      const unid = document.getElementById(`unid-${index}`)?.value || "CX";
 
       const fornecedor = (document.getElementById(`forn-${index}`)?.value || "").trim();
       const notaFiscal = (document.getElementById(`nf-${index}`)?.value || "").trim();
@@ -745,11 +820,11 @@
 
         const infos = [];
         if (e > 0) {
-          infos.push(`Estoque: ${e}`);
-          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Estoque", quantidade: e });
+          infos.push(`Estoque: ${e} ${unid}`);
+          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Estoque", quantidade: e, unidade: unid });
         }
         if (en > 0) {
-          let textoEnt = `Entrada: ${en}`;
+          let textoEnt = `Entrada: ${en} ${unid}`;
           if (fornecedor) textoEnt += ` (Forn: ${fornecedor})`;
           if (notaFiscal) textoEnt += ` [NF: ${notaFiscal}]`;
           infos.push(textoEnt);
@@ -758,12 +833,13 @@
             produto: p.nome,
             tipo: "Entrada",
             quantidade: en,
+            unidade: unid,
             fornecedor: fornecedor,
             notaFiscal: notaFiscal
           });
         }
         if (sa > 0) {
-          let textoSai = `Saída: ${sa}`;
+          let textoSai = `Saída: ${sa} ${unid}`;
           if (destino) textoSai += ` (Destino: ${destino})`;
           infos.push(textoSai);
           itensColetados.push({
@@ -771,16 +847,17 @@
             produto: p.nome,
             tipo: "Saída",
             quantidade: sa,
+            unidade: unid,
             destino: destino
           });
         }
         if (r > 0) {
-          infos.push(`Reposição: ${r}`);
-          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Reposição", quantidade: r });
+          infos.push(`Reposição: ${r} ${unid}`);
+          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Reposição", quantidade: r, unidade: unid });
         }
         if (b > 0) {
-          infos.push(`Quebra: ${b}`);
-          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Quebra", quantidade: b });
+          infos.push(`Quebra: ${b} ${unid}`);
+          itensColetados.push({ codigo: p.codigo, produto: p.nome, tipo: "Quebra", quantidade: b, unidade: unid });
         }
 
         msg += infos.join(" | ") + `\n\n`;
@@ -806,6 +883,7 @@
       const sa = document.getElementById(`sai-${index}`);
       const r = document.getElementById(`rep-${index}`);
       const b = document.getElementById(`qbr-${index}`);
+      const unid = document.getElementById(`unid-${index}`);
       const forn = document.getElementById(`forn-${index}`);
       const nf = document.getElementById(`nf-${index}`);
       const dest = document.getElementById(`dest-${index}`);
@@ -816,6 +894,7 @@
       if (en) en.value = "";
       if (sa) sa.value = "";
       if (r) r.value = "";
+      if (unid) unid.value = "CX";
       if (forn) { forn.value = ""; forn.dataset.editadoManual = ""; }
       if (nf) { nf.value = ""; nf.dataset.editadoManual = ""; }
       if (dest) { dest.value = ""; dest.dataset.editadoManual = ""; }
