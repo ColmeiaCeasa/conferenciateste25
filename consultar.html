@@ -492,6 +492,7 @@
             <th>Produto</th>
             <th>Tipo</th>
             <th>Qtd.</th>
+            <th>Unid.</th>
             <th>Fornecedor</th>
             <th>Nº NF</th>
             <th>Destino</th>
@@ -500,7 +501,7 @@
           </tr>
         </thead>
         <tbody id="corpoTabela">
-          <tr><td colspan="12" style="text-align:center;">⏳ Carregando lançamentos do dia...</td></tr>
+          <tr><td colspan="13" style="text-align:center;">⏳ Carregando lançamentos do dia...</td></tr>
         </tbody>
       </table>
     </div>
@@ -534,6 +535,18 @@
       <input type="number" step="any" min="0" id="editQuantidade">
     </div>
     <div class="campo-modal">
+      <label>Unidade</label>
+      <select id="editUnidade">
+        <option value="CX">CX</option>
+        <option value="UN">UN</option>
+        <option value="SC">SC</option>
+        <option value="KG">KG</option>
+        <option value="MÇ">MÇ</option>
+        <option value="BDJ">BDJ</option>
+        <option value="PCT">PCT</option>
+      </select>
+    </div>
+    <div class="campo-modal">
       <label>Fornecedor</label>
       <input type="text" id="editFornecedor" placeholder="Opcional">
     </div>
@@ -557,7 +570,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1gIBbcsGNdnyyoF5Qh44toHxUOcnFMC2225aYJvESy7rXTrHOYyI6V-C3ar77Juak/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwNABd5VdxtMZ_DhrC29_fakE665YVmS-nSzq4AxFeuNyvhNQuSAIAqd3BcgF5fdzsN/exec";
   const LOGO_COLMEIA_URL = "./Conferência Digital Colméia_files/LOGO-COLMEIA.png";
   let lancamentosCarregados = [];
   let idsSelecionados = new Set();
@@ -569,6 +582,11 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function formatarQtdUnid(qtd, unidade) {
+    const u = (unidade || "CX").toString().trim() || "CX";
+    return `${qtd} ${u}`;
   }
 
   function normalizarTipoComparacao(tipo) {
@@ -650,7 +668,7 @@
 
   async function buscarLancamentos() {
     const tbody = document.getElementById('corpoTabela');
-    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">⏳ Consultando planilha...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">⏳ Consultando planilha...</td></tr>';
     exibirApenasSelecionados = false;
     document.getElementById('btnMostrarTodos').style.display = 'none';
     document.getElementById('areaRelatorio').style.display = 'none';
@@ -687,7 +705,7 @@
 
       renderizarTabela();
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:#d32f2f;">⚠️ Erro ao carregar lançamentos: ${err.message}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; color:#d32f2f;">⚠️ Erro ao carregar lançamentos: ${err.message}</td></tr>`;
     }
   }
 
@@ -709,6 +727,7 @@
       base = base.filter(item =>
         (item.codigo && item.codigo.toLowerCase().includes(busca)) ||
         (item.produto && item.produto.toLowerCase().includes(busca)) ||
+        (item.unidade && item.unidade.toLowerCase().includes(busca)) ||
         (item.conferente && item.conferente.toLowerCase().includes(busca)) ||
         (item.fornecedor && item.fornecedor.toLowerCase().includes(busca)) ||
         (item.notaFiscal && item.notaFiscal.toLowerCase().includes(busca)) ||
@@ -797,13 +816,14 @@
 
     const tbody = document.getElementById('corpoTabela');
     if (lista.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">Nenhum lançamento encontrado para o filtro selecionado.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">Nenhum lançamento encontrado para o filtro selecionado.</td></tr>';
       return;
     }
 
     tbody.innerHTML = lista.map(item => {
       const classeTipo = `tipo-${(item.tipo || '').toLowerCase()}`;
       const checked = idsSelecionados.has(item.id);
+      const unid = escaparHtml((item.unidade || "CX").toString().trim() || "CX");
       return `
         <tr id="tr-${item.id}" class="${checked ? '' : 'linha-desmarcada'}">
           <td class="col-check">
@@ -815,6 +835,7 @@
           <td>${item.produto}</td>
           <td><span class="badge ${classeTipo}">${item.tipo}</span></td>
           <td><b>${item.quantidade}</b></td>
+          <td><b>${unid}</b></td>
           <td>${item.fornecedor || "-"}</td>
           <td>${item.notaFiscal || "-"}</td>
           <td>${item.destino || "-"}</td>
@@ -837,6 +858,7 @@
     document.getElementById('editConferente').value = item.conferente;
     document.getElementById('editTipo').value = item.tipo;
     document.getElementById('editQuantidade').value = item.quantidade;
+    document.getElementById('editUnidade').value = (item.unidade || "CX").toString().trim() || "CX";
     document.getElementById('editFornecedor').value = item.fornecedor || "";
     document.getElementById('editNotaFiscal').value = item.notaFiscal || "";
     document.getElementById('editDestino').value = item.destino || "";
@@ -860,6 +882,7 @@
         conferente: document.getElementById('editConferente').value.trim(),
         tipo: document.getElementById('editTipo').value,
         quantidade: Number(document.getElementById('editQuantidade').value) || 0,
+        unidade: document.getElementById('editUnidade').value || "CX",
         fornecedor: document.getElementById('editFornecedor').value.trim(),
         notaFiscal: document.getElementById('editNotaFiscal').value.trim(),
         destino: document.getElementById('editDestino').value.trim(),
@@ -952,17 +975,18 @@
       const codProd = (item.codigo || "").toString().trim();
       const chave = `${nomeProd}||${codProd}`;
       const qtd = Number(item.quantidade) || 0;
+      const unid = (item.unidade || "CX").toString().trim() || "CX";
       const t = (item.tipo || "").trim();
 
       if (!porProduto[chave]) {
         porProduto[chave] = {
           nome: nomeProd,
           codigo: codProd,
-          Estoque: 0,
-          Entrada: 0,
-          "Saída": 0,
-          "Reposição": 0,
-          Quebra: 0,
+          Estoque: [],
+          Entrada: [],
+          "Saída": [],
+          "Reposição": [],
+          Quebra: [],
           extras: []
         };
       }
@@ -975,7 +999,7 @@
         t.toLowerCase() === "quebra" ? "Quebra" : t;
 
       if (porProduto[chave][tipoNorm] !== undefined) {
-        porProduto[chave][tipoNorm] += qtd;
+        porProduto[chave][tipoNorm].push(formatarQtdUnid(qtd, unid));
       }
 
       const infoExtra = [];
@@ -983,7 +1007,7 @@
       if (item.notaFiscal) infoExtra.push(`NF: ${item.notaFiscal}`);
       if (item.destino) infoExtra.push(`Destino: ${item.destino}`);
       if (infoExtra.length > 0) {
-        porProduto[chave].extras.push(`${tipoNorm} ${qtd} (${infoExtra.join(" | ")})`);
+        porProduto[chave].extras.push(`${tipoNorm} ${formatarQtdUnid(qtd, unid)} (${infoExtra.join(" | ")})`);
       }
     });
 
@@ -999,11 +1023,11 @@
       const cabecalhoProd = p.codigo ? `(${p.codigo}) ${p.nome}` : p.nome;
 
       const partes = [];
-      if (p.Estoque > 0) partes.push(`Estoque: ${p.Estoque}`);
-      if (p.Entrada > 0) partes.push(`Entrada: ${p.Entrada}`);
-      if (p["Saída"] > 0) partes.push(`Saída: ${p["Saída"]}`);
-      if (p["Reposição"] > 0) partes.push(`Reposição: ${p["Reposição"]}`);
-      if (p.Quebra > 0) partes.push(`Quebra: ${p.Quebra}`);
+      if (p.Estoque.length > 0) partes.push(`Estoque: ${p.Estoque.join(" + ")}`);
+      if (p.Entrada.length > 0) partes.push(`Entrada: ${p.Entrada.join(" + ")}`);
+      if (p["Saída"].length > 0) partes.push(`Saída: ${p["Saída"].join(" + ")}`);
+      if (p["Reposição"].length > 0) partes.push(`Reposição: ${p["Reposição"].join(" + ")}`);
+      if (p.Quebra.length > 0) partes.push(`Quebra: ${p.Quebra.join(" + ")}`);
 
       const resumoQtd = partes.join("   ");
       const sufixoExtra = p.extras.length > 0 ? `   [${p.extras.join(" ; ")}]` : "";
@@ -1048,6 +1072,7 @@
       const titulo = cod ? `(${escaparHtml(cod)}) ${escaparHtml(prod)}` : escaparHtml(prod);
       const tipo = escaparHtml(item.tipo || "");
       const qtd = escaparHtml(item.quantidade ?? 0);
+      const unid = escaparHtml((item.unidade || "CX").toString().trim() || "CX");
       const confItem = escaparHtml(item.conferente || "-");
       const dataHoraItem = escaparHtml(item.dataHora || "-");
 
@@ -1067,7 +1092,7 @@
       return `
         <div class="cupom-item">
           <div class="cupom-item-prod">${titulo}</div>
-          <div class="cupom-item-qtd">${tipo}: <b>${qtd}</b></div>
+          <div class="cupom-item-qtd">${tipo}: <b>${qtd} ${unid}</b></div>
           ${detalhes.length > 0 ? `<div class="cupom-item-extra">${detalhes.join(" | ")}</div>` : ""}
           <div class="cupom-item-hora">Conf: ${confItem} | ${dataHoraItem}</div>
         </div>
