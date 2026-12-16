@@ -195,11 +195,10 @@
       font-weight: bold;
     }
     .relatorio-texto {
-      white-space: pre;
-      overflow-x: auto;
+      white-space: pre-line;
       font-family: 'Consolas', 'Courier New', monospace;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.45;
       background: white;
       padding: 12px;
       border-radius: 6px;
@@ -381,7 +380,7 @@
         margin-top: 0;
       }
       body:not(.modo-impressao-cupom) .relatorio-texto {
-        white-space: pre-wrap;
+        white-space: pre-line;
         overflow-x: visible;
       }
       body:not(.modo-impressao-cupom) .tabela-wrap {
@@ -974,20 +973,43 @@
     document.getElementById('btnMostrarTodos').style.display = 'inline-block';
     renderizarTabela();
 
+    const dIni = document.getElementById('dataInicio').value || "-";
+    const dFim = document.getElementById('dataFim').value || "-";
+    const tipoFiltro = document.getElementById('filtroTipo').value || "todos";
+
+    const totaisTipo = {
+      Estoque: {},
+      Entrada: {},
+      "Saída": {},
+      "Reposição": {},
+      Quebra: {}
+    };
+
     const porProduto = {};
 
     lista.forEach(item => {
       const nomeProd = (item.produto || "").trim().toUpperCase();
       const codProd = (item.codigo || "").toString().trim();
-      const chave = `${nomeProd}||${codProd}`;
+      const chave = `${codProd}||${nomeProd}`;
       const qtd = Number(item.quantidade) || 0;
       const unid = ((item.unidade || "CX").toString().trim() || "CX").toUpperCase();
       const t = (item.tipo || "").trim();
 
+      const tipoNorm =
+        t.toLowerCase() === "estoque" ? "Estoque" :
+        t.toLowerCase() === "entrada" ? "Entrada" :
+        (t.toLowerCase() === "saída" || t.toLowerCase() === "saida") ? "Saída" :
+        (t.toLowerCase() === "reposição" || t.toLowerCase() === "reposicao") ? "Reposição" :
+        t.toLowerCase() === "quebra" ? "Quebra" : t;
+
+      if (totaisTipo[tipoNorm] !== undefined) {
+        totaisTipo[tipoNorm][unid] = (totaisTipo[tipoNorm][unid] || 0) + qtd;
+      }
+
       if (!porProduto[chave]) {
         porProduto[chave] = {
-          nome: nomeProd,
           codigo: codProd,
+          nome: nomeProd,
           Estoque: {},
           Entrada: {},
           "Saída": {},
@@ -997,25 +1019,41 @@
         };
       }
 
-      const tipoNorm =
-        t.toLowerCase() === "estoque" ? "Estoque" :
-        t.toLowerCase() === "entrada" ? "Entrada" :
-        (t.toLowerCase() === "saída" || t.toLowerCase() === "saida") ? "Saída" :
-        (t.toLowerCase() === "reposição" || t.toLowerCase() === "reposicao") ? "Reposição" :
-        t.toLowerCase() === "quebra" ? "Quebra" : t;
-
       if (porProduto[chave][tipoNorm] !== undefined) {
         porProduto[chave][tipoNorm][unid] = (porProduto[chave][tipoNorm][unid] || 0) + qtd;
       }
 
       const infoExtra = [];
-      if (item.fornecedor) infoExtra.push(`Forn: ${item.fornecedor}`);
-      if (item.notaFiscal) infoExtra.push(`NF: ${item.notaFiscal}`);
-      if (item.destino) infoExtra.push(`Destino: ${item.destino}`);
+      if (tipoNorm === "Entrada") {
+        if (item.fornecedor) infoExtra.push(`Forn: ${item.fornecedor}`);
+        if (item.notaFiscal) infoExtra.push(`NF: ${item.notaFiscal}`);
+      } else if (tipoNorm === "Saída") {
+        if (item.destino) infoExtra.push(`Destino: ${item.destino}`);
+      } else {
+        if (item.fornecedor) infoExtra.push(`Forn: ${item.fornecedor}`);
+        if (item.notaFiscal) infoExtra.push(`NF: ${item.notaFiscal}`);
+        if (item.destino) infoExtra.push(`Destino: ${item.destino}`);
+      }
       if (infoExtra.length > 0) {
         porProduto[chave].extras.push(`${tipoNorm} ${formatarQtdUnid(qtd, unid)} (${infoExtra.join(" | ")})`);
       }
     });
+
+    const linhas = [
+      "RELATÓRIO DE LANÇAMENTOS",
+      "COLMÉIA",
+      `Período: ${dIni} a ${dFim} | Tipo: ${tipoFiltro}`,
+      `Itens selecionados: ${lista.length}`,
+      "",
+      "TOTAIS POR TIPO:",
+      `Estoque: ${formatarMapaUnidades(totaisTipo.Estoque) || "0 CX"}`,
+      `Entrada: ${formatarMapaUnidades(totaisTipo.Entrada) || "0 CX"}`,
+      `Saída: ${formatarMapaUnidades(totaisTipo["Saída"]) || "0 CX"}`,
+      `Reposição: ${formatarMapaUnidades(totaisTipo["Reposição"]) || "0 CX"}`,
+      `Quebra: ${formatarMapaUnidades(totaisTipo.Quebra) || "0 CX"}`,
+      "",
+      "DETALHAMENTO POR PRODUTO:"
+    ];
 
     const chavesOrdenadas = Object.keys(porProduto).sort((a, b) => {
       const pa = porProduto[a];
@@ -1024,38 +1062,27 @@
         (pa.codigo || "").localeCompare((pb.codigo || ""), "pt-BR", { numeric: true });
     });
 
-    const linhasPreparadas = chavesOrdenadas.map(chave => {
+    chavesOrdenadas.forEach(chave => {
       const p = porProduto[chave];
-      const cabecalhoProd = p.codigo ? `(${p.codigo}) ${p.nome}` : p.nome;
+      const cab = [p.codigo, p.nome].filter(Boolean).join(" ");
+      linhas.push(cab);
 
-      const partes = [];
       const estFmt = formatarMapaUnidades(p.Estoque);
       const entFmt = formatarMapaUnidades(p.Entrada);
       const saiFmt = formatarMapaUnidades(p["Saída"]);
       const repFmt = formatarMapaUnidades(p["Reposição"]);
       const qbrFmt = formatarMapaUnidades(p.Quebra);
 
-      if (estFmt) partes.push(`Estoque: ${estFmt}`);
-      if (entFmt) partes.push(`Entrada: ${entFmt}`);
-      if (saiFmt) partes.push(`Saída: ${saiFmt}`);
-      if (repFmt) partes.push(`Reposição: ${repFmt}`);
-      if (qbrFmt) partes.push(`Quebra: ${qbrFmt}`);
-
-      const resumoQtd = partes.join("   ");
-      const sufixoExtra = p.extras.length > 0 ? `   [${p.extras.join(" ; ")}]` : "";
-
-      return { cabecalhoProd, resumoQtd, sufixoExtra };
+      if (estFmt) linhas.push(`Estoque: ${estFmt}`);
+      if (entFmt) linhas.push(`Entrada: ${entFmt}`);
+      if (saiFmt) linhas.push(`Saída: ${saiFmt}`);
+      if (repFmt) linhas.push(`Reposição: ${repFmt}`);
+      if (qbrFmt) linhas.push(`Quebra: ${qbrFmt}`);
+      if (p.extras.length > 0) linhas.push(`Detalhes: ${p.extras.join(" ; ")}`);
+      linhas.push("");
     });
 
-    const maiorLargura = linhasPreparadas.reduce((max, l) => Math.max(max, l.cabecalhoProd.length), 0);
-    const colunaAlvo = maiorLargura + 4;
-
-    const txt = linhasPreparadas.map(l => {
-      const espacos = " ".repeat(Math.max(2, colunaAlvo - l.cabecalhoProd.length));
-      return `${l.cabecalhoProd}${espacos}${l.resumoQtd}${l.sufixoExtra}`;
-    }).join("\n");
-
-    document.getElementById('textoRelatorio').innerText = txt;
+    document.getElementById('textoRelatorio').innerText = linhas.join("\n").trim();
     document.getElementById('areaRelatorio').style.display = 'block';
     return true;
   }
