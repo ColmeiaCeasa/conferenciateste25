@@ -320,7 +320,7 @@
     .campo-modal { margin-bottom: 10px; }
 
     @media print {
-      .topbar, .filtros-grid, .acoes-filtro, .no-print, .col-acoes, .col-check, .card-tabela, .cupom-preview-toolbar {
+      .topbar, .filtros-grid, .acoes-filtro, .no-print, .col-acoes, .col-check, .cupom-preview-toolbar {
         display: none !important;
       }
       body {
@@ -335,16 +335,17 @@
         margin: 0;
         padding: 0;
       }
-      .card {
+
+      /* Modo impressão de cupom térmico */
+      body.modo-impressao-cupom .card-tabela,
+      body.modo-impressao-cupom .relatorio-box {
+        display: none !important;
+      }
+      body.modo-impressao-cupom .card {
         box-shadow: none;
         border: none;
         padding: 0;
         margin: 0;
-      }
-
-      /* Modo impressão de cupom térmico */
-      body.modo-impressao-cupom .relatorio-box {
-        display: none !important;
       }
       body.modo-impressao-cupom .cupom-container {
         display: block !important;
@@ -375,6 +376,9 @@
         margin-bottom: 10px;
         padding: 12px;
       }
+      body:not(.modo-impressao-cupom) .card-tabela {
+        display: block !important;
+      }
       body:not(.modo-impressao-cupom) .relatorio-box {
         display: block !important;
         margin-top: 0;
@@ -385,6 +389,13 @@
       }
       body:not(.modo-impressao-cupom) .tabela-wrap {
         overflow-x: visible;
+      }
+      body:not(.modo-impressao-cupom) table {
+        font-size: 11px;
+      }
+      body:not(.modo-impressao-cupom) th,
+      body:not(.modo-impressao-cupom) td {
+        padding: 5px 6px;
       }
     }
   </style>
@@ -1014,28 +1025,12 @@
           Entrada: {},
           "Saída": {},
           "Reposição": {},
-          Quebra: {},
-          extras: []
+          Quebra: {}
         };
       }
 
       if (porProduto[chave][tipoNorm] !== undefined) {
         porProduto[chave][tipoNorm][unid] = (porProduto[chave][tipoNorm][unid] || 0) + qtd;
-      }
-
-      const infoExtra = [];
-      if (tipoNorm === "Entrada") {
-        if (item.fornecedor) infoExtra.push(`Forn: ${item.fornecedor}`);
-        if (item.notaFiscal) infoExtra.push(`NF: ${item.notaFiscal}`);
-      } else if (tipoNorm === "Saída") {
-        if (item.destino) infoExtra.push(`Destino: ${item.destino}`);
-      } else {
-        if (item.fornecedor) infoExtra.push(`Forn: ${item.fornecedor}`);
-        if (item.notaFiscal) infoExtra.push(`NF: ${item.notaFiscal}`);
-        if (item.destino) infoExtra.push(`Destino: ${item.destino}`);
-      }
-      if (infoExtra.length > 0) {
-        porProduto[chave].extras.push(`${tipoNorm} ${formatarQtdUnid(qtd, unid)} (${infoExtra.join(" | ")})`);
       }
     });
 
@@ -1046,11 +1041,11 @@
       `Itens selecionados: ${lista.length}`,
       "",
       "TOTAIS POR TIPO:",
-      `Estoque: ${formatarMapaUnidades(totaisTipo.Estoque) || "0 CX"}`,
-      `Entrada: ${formatarMapaUnidades(totaisTipo.Entrada) || "0 CX"}`,
-      `Saída: ${formatarMapaUnidades(totaisTipo["Saída"]) || "0 CX"}`,
-      `Reposição: ${formatarMapaUnidades(totaisTipo["Reposição"]) || "0 CX"}`,
-      `Quebra: ${formatarMapaUnidades(totaisTipo.Quebra) || "0 CX"}`,
+      `Estoque: ${formatarMapaUnidades(totaisTipo.Estoque) || "0"}`,
+      `Entrada: ${formatarMapaUnidades(totaisTipo.Entrada) || "0"}`,
+      `Saída: ${formatarMapaUnidades(totaisTipo["Saída"]) || "0"}`,
+      `Reposição: ${formatarMapaUnidades(totaisTipo["Reposição"]) || "0"}`,
+      `Quebra: ${formatarMapaUnidades(totaisTipo.Quebra) || "0"}`,
       "",
       "DETALHAMENTO POR PRODUTO:"
     ];
@@ -1078,7 +1073,6 @@
       if (saiFmt) linhas.push(`Saída: ${saiFmt}`);
       if (repFmt) linhas.push(`Reposição: ${repFmt}`);
       if (qbrFmt) linhas.push(`Quebra: ${qbrFmt}`);
-      if (p.extras.length > 0) linhas.push(`Detalhes: ${p.extras.join(" ; ")}`);
       linhas.push("");
     });
 
