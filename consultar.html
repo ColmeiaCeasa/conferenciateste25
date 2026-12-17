@@ -291,13 +291,19 @@
       margin-top: 1px;
     }
     .cupom-item-hora {
-      font-size: 10px;
-      color: #374151;
-      margin-top: 1px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #000;
+      margin-top: 2px;
+    }
+    .cupom-folha.bobina-58 .cupom-item-hora {
+      font-size: 10.5px;
     }
     .cupom-rodape {
       text-align: center;
       font-size: 11px;
+      font-weight: bold;
+      color: #000;
       margin-top: 8px;
     }
 
@@ -357,6 +363,7 @@
         border: none !important;
         padding: 0 2mm !important;
         margin: 0 !important;
+        color: #000 !important;
       }
       body.modo-impressao-cupom .cupom-folha.bobina-80 {
         width: 76mm !important;
@@ -365,36 +372,87 @@
         width: 54mm !important;
         font-size: 10px !important;
       }
+      body.modo-impressao-cupom .cupom-item-hora {
+        font-size: 11px !important;
+        font-weight: bold !important;
+        color: #000 !important;
+      }
+      body.modo-impressao-cupom .cupom-folha.bobina-58 .cupom-item-hora {
+        font-size: 10.5px !important;
+      }
 
-      /* Modo impressão padrão / PDF */
-      body:not(.modo-impressao-cupom) .cupom-container {
+      /* Modo: Apenas Consolidado */
+      body:not(.modo-impressao-cupom).modo-print-consolidado .cupom-container,
+      body:not(.modo-impressao-cupom).modo-print-consolidado .card-tabela {
         display: none !important;
       }
-      body:not(.modo-impressao-cupom) .card {
+      body:not(.modo-impressao-cupom).modo-print-consolidado .card-filtros {
+        box-shadow: none;
+        border: none;
+        margin: 0;
+        padding: 0;
+      }
+      body:not(.modo-impressao-cupom).modo-print-consolidado .relatorio-box {
+        display: block !important;
+        margin-top: 0;
+      }
+      body:not(.modo-impressao-cupom).modo-print-consolidado .relatorio-texto {
+        white-space: pre-line;
+        overflow-x: visible;
+      }
+
+      /* Modo: Apenas Tabela */
+      body:not(.modo-impressao-cupom).modo-print-tabela .cupom-container,
+      body:not(.modo-impressao-cupom).modo-print-tabela .card-filtros {
+        display: none !important;
+      }
+      body:not(.modo-impressao-cupom).modo-print-tabela .card-tabela {
+        display: block !important;
+        box-shadow: none;
+        border: none;
+        margin: 0;
+        padding: 8px;
+      }
+      body:not(.modo-impressao-cupom).modo-print-tabela .tabela-wrap {
+        overflow-x: visible;
+      }
+      body:not(.modo-impressao-cupom).modo-print-tabela table {
+        font-size: 11px;
+      }
+      body:not(.modo-impressao-cupom).modo-print-tabela th,
+      body:not(.modo-impressao-cupom).modo-print-tabela td {
+        padding: 5px 6px;
+      }
+
+      /* Modo padrão: Consolidado + Tabela juntos */
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) .cupom-container {
+        display: none !important;
+      }
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) .card {
         box-shadow: none;
         border: 1px solid #e5e7eb;
         margin-bottom: 10px;
         padding: 12px;
       }
-      body:not(.modo-impressao-cupom) .card-tabela {
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) .card-tabela {
         display: block !important;
       }
-      body:not(.modo-impressao-cupom) .relatorio-box {
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) .relatorio-box {
         display: block !important;
         margin-top: 0;
       }
-      body:not(.modo-impressao-cupom) .relatorio-texto {
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) .relatorio-texto {
         white-space: pre-line;
         overflow-x: visible;
       }
-      body:not(.modo-impressao-cupom) .tabela-wrap {
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) .tabela-wrap {
         overflow-x: visible;
       }
-      body:not(.modo-impressao-cupom) table {
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) table {
         font-size: 11px;
       }
-      body:not(.modo-impressao-cupom) th,
-      body:not(.modo-impressao-cupom) td {
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) th,
+      body:not(.modo-impressao-cupom):not(.modo-print-consolidado):not(.modo-print-tabela) td {
         padding: 5px 6px;
       }
     }
@@ -455,13 +513,20 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <strong>📄 Relatório Consolidado (Apenas Itens Selecionados)</strong>
         <div class="relatorio-acoes no-print">
+          <select id="modoImpressao" title="Escolha o que imprimir/gerar PDF">
+            <option value="ambos">Consolidado + Tabela</option>
+            <option value="consolidado">Apenas Consolidado</option>
+            <option value="tabela">Apenas Tabela</option>
+          </select>
+          <button class="btn-relatorio" onclick="imprimirApenasConsolidado()">🖨️ Só Consolidado</button>
+          <button class="btn-hoje" onclick="imprimirApenasTabela()">📊 Só Tabela</button>
+          <button class="btn-pdf" onclick="gerarPdfVisualizacao()">📥 Imprimir / PDF</button>
           <select id="larguraBobina" onchange="atualizarLarguraBobina()">
             <option value="80">Bobina 80mm</option>
             <option value="58">Bobina 58mm</option>
           </select>
           <button class="btn-cupom" onclick="imprimirCupomTermico()">🧾 Cupom Térmico</button>
           <button class="btn-hoje" onclick="copiarRelatorio()">📋 Copiar Relatório</button>
-          <button class="btn-pdf" onclick="gerarPdfVisualizacao()">📥 Gerar PDF</button>
         </div>
       </div>
       <div id="textoRelatorio" class="relatorio-texto"></div>
@@ -1165,6 +1230,7 @@
     montarCupomTermico(lista);
     document.getElementById('areaCupom').style.display = 'block';
 
+    document.body.classList.remove('modo-print-consolidado', 'modo-print-tabela');
     document.body.classList.add('modo-impressao-cupom');
     setTimeout(() => {
       window.print();
@@ -1185,6 +1251,7 @@
     montarCupomTermico(lista);
     document.getElementById('areaCupom').style.display = 'block';
 
+    document.body.classList.remove('modo-print-consolidado', 'modo-print-tabela');
     document.body.classList.add('modo-impressao-cupom');
     setTimeout(() => {
       window.print();
@@ -1199,14 +1266,52 @@
     document.getElementById('areaCupom').style.display = 'none';
   }
 
-  function gerarPdfVisualizacao() {
-    document.body.classList.remove('modo-impressao-cupom');
-    const area = document.getElementById('areaRelatorio');
-    if (area.style.display === 'none' || !document.getElementById('textoRelatorio').innerText.trim()) {
-      const ok = gerarRelatorio();
-      if (!ok) return;
+  function dispararImpressaoPorModo(modo) {
+    document.body.classList.remove('modo-impressao-cupom', 'modo-print-consolidado', 'modo-print-tabela');
+
+    if (modo === 'consolidado' || modo === 'ambos') {
+      const area = document.getElementById('areaRelatorio');
+      if (area.style.display === 'none' || !document.getElementById('textoRelatorio').innerText.trim()) {
+        const ok = gerarRelatorio();
+        if (!ok) return;
+      }
+    } else if (modo === 'tabela') {
+      const selecionados = obterSelecionadosFiltrados();
+      if (selecionados.length === 0) {
+        alert("⚠️ Selecione ao menos um item na caixa de seleção para imprimir a tabela.");
+        return;
+      }
     }
-    window.print();
+
+    if (modo === 'consolidado') {
+      document.body.classList.add('modo-print-consolidado');
+    } else if (modo === 'tabela') {
+      document.body.classList.add('modo-print-tabela');
+    }
+
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('modo-print-consolidado', 'modo-print-tabela');
+      }, 300);
+    }, 60);
+  }
+
+  function imprimirApenasConsolidado() {
+    const sel = document.getElementById('modoImpressao');
+    if (sel) sel.value = 'consolidado';
+    dispararImpressaoPorModo('consolidado');
+  }
+
+  function imprimirApenasTabela() {
+    const sel = document.getElementById('modoImpressao');
+    if (sel) sel.value = 'tabela';
+    dispararImpressaoPorModo('tabela');
+  }
+
+  function gerarPdfVisualizacao() {
+    const modo = document.getElementById('modoImpressao')?.value || 'ambos';
+    dispararImpressaoPorModo(modo);
   }
 
   function copiarRelatorio() {
